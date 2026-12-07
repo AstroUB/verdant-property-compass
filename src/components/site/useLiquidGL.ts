@@ -25,7 +25,8 @@ function load(): Promise<void> {
 }
 
 /** Applies the liquidGL glass effect to elements matching `selector`; CSS blur stays as fallback. */
-export function useLiquidGL(selector: string) {
+export function useLiquidGL(selector: string, overrides: Record<string, unknown> = {}) {
+  const key = JSON.stringify(overrides);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let cancelled = false;
@@ -45,6 +46,7 @@ export function useLiquidGL(selector: string) {
             shadow: true,
             reveal: "fade",
             tilt: false,
+            ...JSON.parse(key),
           });
         } catch {
           /* keep CSS fallback */
@@ -54,5 +56,5 @@ export function useLiquidGL(selector: string) {
     return () => {
       cancelled = true;
     };
-  }, [selector]);
+  }, [selector, key]);
 }

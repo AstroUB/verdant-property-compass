@@ -23,7 +23,8 @@ export function Logo() {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  useLiquidGL(".liquid-nav");
+  // The glass library's own shadow and rim never turn off, so the nav handles them itself on scroll.
+  useLiquidGL(".liquid-nav", { shadow: false, specular: false });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
