@@ -105,12 +105,12 @@ function Detail() {
       {/* Bento gallery */}
       <section className="relative mt-6 grid h-[300px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[2rem] md:h-[480px]">
         {g.map((src, i) => (
-          <button key={i} type="button" aria-label={`Open photo ${i + 1}`} onClick={() => setViewer(i % p.gallery.length)} className={`group relative h-full w-full cursor-zoom-in overflow-hidden ${i === 0 ? "col-span-4 row-span-2 md:col-span-2" : "hidden md:block"}`}>
+          <button key={i} type="button" aria-label={`Open photo ${i + 1}`} onClick={() => setViewer(i % p.gallery.length)} className={`group relative h-full w-full cursor-pointer overflow-hidden ${i === 0 ? "col-span-4 row-span-2 md:col-span-2" : "hidden md:block"}`}>
             <img src={src} alt={`${p.name} photo ${i + 1}`} loading={i ? "lazy" : "eager"} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span aria-hidden className="absolute inset-0 bg-foreground/0 transition-colors duration-300 group-hover:bg-foreground/20" />
           </button>
         ))}
-        <button type="button" onClick={() => setViewer(0)} className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-soft transition-transform hover:-translate-y-0.5"><Images className="h-4 w-4" />{p.gallery.length} photos</button>
+        <button type="button" onClick={() => setViewer(0)} className="absolute bottom-4 right-4 flex cursor-pointer items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-soft transition-transform hover:-translate-y-0.5"><Images className="h-4 w-4" />{p.gallery.length} photos</button>
       </section>
 
       <ImageViewer images={p.gallery} name={p.name} index={viewer} onIndex={setViewer} />
@@ -386,27 +386,27 @@ function ImageViewer({ images, name, index, onIndex }: { images: string[]; name:
     <Dialog open={index !== null} onOpenChange={(o) => !o && onIndex(null)}>
       <DialogContent
         onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
-        className="w-[calc(100%-2rem)] max-w-5xl gap-4 rounded-3xl p-4 sm:p-6 [&>button:last-child]:hidden"
+        className="flex h-[min(calc(100dvh-2rem),720px)] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl flex-col gap-3 overflow-hidden rounded-3xl p-4 sm:p-6 [&>button:last-child]:hidden"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <DialogHeader className="text-left">
             <DialogTitle>Images</DialogTitle>
             <DialogDescription>{name} · {i + 1} of {n}</DialogDescription>
           </DialogHeader>
           <button type="button" aria-label="Close images" onClick={() => onIndex(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary transition-colors hover:bg-mint"><X className="h-5 w-5" /></button>
         </div>
-        <div className="relative overflow-hidden rounded-2xl bg-secondary">
-          <div className="flex transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" style={{ transform: `translateX(-${i * 100}%)` }}>
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-secondary">
+          <div className="absolute inset-0 flex transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" style={{ transform: `translateX(-${i * 100}%)` }}>
             {images.map((src, k) => (
-              <img key={k} src={src} alt={`${name} photo ${k + 1}`} className="aspect-[16/10] w-full shrink-0 object-cover" />
+              <img key={k} src={src} alt={`${name} photo ${k + 1}`} className="h-full w-full shrink-0 object-cover" />
             ))}
           </div>
           <button type="button" aria-label="Previous image" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card/90 shadow-soft transition-transform hover:scale-105"><ChevronLeft className="h-5 w-5" /></button>
           <button type="button" aria-label="Next image" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-card/90 shadow-soft transition-transform hover:scale-105"><ChevronRight className="h-5 w-5" /></button>
         </div>
-        <div ref={stripRef} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        <div ref={stripRef} className="flex shrink-0 gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
           {images.map((src, k) => (
-            <button key={k} type="button" aria-label={`Show photo ${k + 1}`} aria-current={k === i} onClick={() => onIndex(k)} className={`group relative h-16 w-24 shrink-0 overflow-hidden rounded-xl ring-2 transition-all ${k === i ? "ring-primary" : "opacity-70 ring-transparent hover:opacity-100"}`}>
+            <button key={k} type="button" aria-label={`Show photo ${k + 1}`} aria-current={k === i} onClick={() => onIndex(k)} className={`group relative h-16 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl ring-2 transition-all ${k === i ? "ring-primary" : "opacity-70 ring-transparent hover:opacity-100"}`}>
               <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
               <span aria-hidden className="absolute inset-0 bg-foreground/0 transition-colors group-hover:bg-foreground/20" />
             </button>
