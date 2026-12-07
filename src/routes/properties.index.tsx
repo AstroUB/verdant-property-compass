@@ -16,9 +16,17 @@ const schema = z.object({
   beds: fallback(z.number(), 0).default(0),
   furnishing: fallback(z.string(), "any").default("any"),
   view: fallback(z.string(), "grid").default("grid"),
+  city: fallback(z.string(), "All").default("All"),
+  maxPrice: fallback(z.number(), 0).default(0),
+  baths: fallback(z.number(), 0).default(0),
+  minArea: fallback(z.number(), 0).default(0),
+  rating: fallback(z.number(), 0).default(0),
+  amen: fallback(z.string(), "").default(""),
+  tag: fallback(z.string(), "").default(""),
+  avail: fallback(z.boolean(), false).default(false),
 });
 
-type S = { q: string; type: string; listing: string; sort: string; beds: number; furnishing: string; view: string };
+type S = { q: string; type: string; listing: string; sort: string; beds: number; furnishing: string; view: string; city: string; maxPrice: number; baths: number; minArea: number; rating: number; amen: string; tag: string; avail: boolean };
 
 export const Route = createFileRoute("/properties/")({
   validateSearch: zodValidator(schema),
@@ -36,16 +44,21 @@ export const Route = createFileRoute("/properties/")({
 });
 
 const typeOptions = ["All", "Apartment", "PG", "Building", "Villa"];
+const cityOptions = ["All", ...Array.from(new Set(properties.map((p) => p.city)))];
+const tagOptions = Array.from(new Set(properties.flatMap((p) => p.tags))).slice(0, 8);
+const amenityOptions = ["Parking", "Gym", "Lift", "Wi-Fi", "Pool", "Security", "Power backup", "Laundry"];
 
 function Listings() {
-  const { q, type, listing, sort, beds, furnishing, view } = Route.useSearch();
+  const { q, type, listing, sort, beds, furnishing, view, city, maxPrice, baths, minArea, rating, amen, tag, avail } = Route.useSearch();
+  const amenList = amen ? amen.split(",") : [];
+  const toggleAmen = (a: string) => set({ amen: (amenList.includes(a) ? amenList.filter((x: string) => x !== a) : [...amenList, a]).join(",") });
   const navigate = Route.useNavigate();
   const [hover, setHover] = useState<string>();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const set = (patch: Partial<S>) => navigate({ to: ".", search: (p) => ({ ...p, ...patch }), replace: true, resetScroll: false });
   const term = q.toLowerCase();
   const list = properties
-    .filter((p) => (listing === "all" || p.listing === listing) && (type === "All" || p.type === type) && p.beds >= beds && (furnishing === "any" || p.furnishing === furnishing) && (!term || `${p.name} ${p.city} ${p.locality}`.toLowerCase().includes(term)))
+    .filter((p) => (listing === "all" || p.listing === listing) && (type === "All" || p.type === type) && p.beds >= beds && (furnishing === "any" || p.furnishing === furnishing) && (city === "All" || p.city === city) && (!maxPrice || p.listing === "sale" || p.price <= maxPrice) && p.baths >= baths && p.area >= minArea && p.rating >= rating && (!avail || p.available > 0) && (!tag || p.tags.includes(tag)) && amenList.every((a: string) => p.amenities.some((x) => x.toLowerCase().includes(a.toLowerCase()))) && (!term || `${p.name} ${p.city} ${p.locality}`.toLowerCase().includes(term)))
     .sort((a, b) => sort === "price-asc" ? a.price - b.price : sort === "price-desc" ? b.price - a.price : sort === "newest" ? b.publishedAt.localeCompare(a.publishedAt) : sort === "rating" ? b.rating - a.rating : Number(b.featured) - Number(a.featured));
 
   const Filters = (
@@ -62,12 +75,38 @@ function Listings() {
       <FilterGroup title="Furnishing">
         {["any", "Furnished", "Semi-furnished", "Unfurnished"].map((f) => <Chip key={f} on={furnishing === f} onClick={() => set({ furnishing: f })}>{f === "any" ? "Any" : f}</Chip>)}
       </FilterGroup>
+      <FilterGroup title="City">
+        {cityOptions.map((c) => <Chip key={c} on={city === c} onClick={() => set({ city: c })}>{c}</Chip>)}
+      </FilterGroup>
+      <div>
+        <p className="mb-3 flex justify-between text-xs font-medium uppercase tracking-widest text-muted-foreground"><span>Max rent / month</span><span className="text-foreground">{maxPrice ? `₹${maxPrice.toLocaleString("en-IN")}` : "Any"}</span></p>
+        <input type="range" min={0} max={100000} step={5000} value={maxPrice} onChange={(e) => set({ maxPrice: +e.target.value })} aria-label="Max price" className="w-full accent-primary" />
+      </div>
+      <FilterGroup title="Bathrooms">
+        {[0, 1, 2, 3].map((b) => <Chip key={b} on={baths === b} onClick={() => set({ baths: b })}>{b === 0 ? "Any" : `${b}+`}</Chip>)}
+      </FilterGroup>
+      <FilterGroup title="Min. area">
+        {[0, 500, 1000, 1500, 2500].map((a) => <Chip key={a} on={minArea === a} onClick={() => set({ minArea: a })}>{a === 0 ? "Any" : `${a}+ ft²`}</Chip>)}
+      </FilterGroup>
+      <FilterGroup title="Amenities">
+        {amenityOptions.map((a) => <Chip key={a} on={amenList.includes(a)} onClick={() => toggleAmen(a)}>{a}</Chip>)}
+      </FilterGroup>
+      <FilterGroup title="Highlights">
+        {["", ...tagOptions].map((t) => <Chip key={t || "any"} on={tag === t} onClick={() => set({ tag: t })}>{t || "Any"}</Chip>)}
+      </FilterGroup>
+      <FilterGroup title="Rating">
+        {[0, 4, 4.5].map((r) => <Chip key={r} on={rating === r} onClick={() => set({ rating: r })}>{r === 0 ? "Any" : `${r}★ & up`}</Chip>)}
+      </FilterGroup>
+      <label className="flex items-center justify-between rounded-2xl bg-secondary px-4 py-3 text-sm font-medium">
+        Available now only
+        <input type="checkbox" checked={avail} onChange={(e) => set({ avail: e.target.checked })} className="h-4 w-4 accent-primary" />
+      </label>
       <Link to="/properties" className="block text-sm font-medium text-primary">Reset filters</Link>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 pt-28 sm:px-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Marketplace</p>
@@ -79,9 +118,9 @@ function Listings() {
         </label>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-28 rounded-3xl bg-card p-6 ring-1 ring-border">{Filters}</div>
+          <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-3xl bg-card p-6 ring-1 ring-border">{Filters}</div>
         </aside>
 
         <div className="min-w-0">
@@ -112,7 +151,7 @@ function Listings() {
               </div>
             </div>
           ) : (
-            <div className={`mt-6 grid gap-4 ${view === "list" ? "" : "sm:grid-cols-2 xl:grid-cols-3"}`}>
+            <div className={`mt-6 grid gap-4 ${view === "list" ? "" : "sm:grid-cols-2"}`}>
               {list.map((p) => <PropertyCard key={p.id} p={p} layout={view === "list" ? "row" : "auto"} />)}
             </div>
           )}

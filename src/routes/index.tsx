@@ -8,7 +8,7 @@ import { PropertyCard } from "@/components/site/PropertyCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useLiquidGL } from "@/components/site/useLiquidGL";
 import { SearchIllo, VisitIllo, KeyIllo, ListIllo, LeadsIllo, ManageIllo } from "@/components/site/Illustrations";
-import { DashboardMock, ListingMock, LeadsMock, RentMock, TasksMock } from "@/components/home/Mocks";
+import { ListingMock, LeadsMock, RentMock, TasksMock } from "@/components/home/Mocks";
 import { EmiCalculator, Affordability } from "@/components/home/Calculators";
 import { Estimator } from "@/components/home/Estimator";
 import { SectionHead } from "@/components/home/shared";
@@ -202,25 +202,68 @@ function PhoneMock() {
 
 function OwnerHero() {
   return (
-    <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-center">
-      <div className="md:col-span-6">
-        <p className="swap text-xs font-medium uppercase tracking-[0.2em] text-primary">For home owners</p>
-        <h1 className="swap mt-5 text-5xl font-bold leading-[0.95] md:text-7xl">List once. Manage everything.</h1>
-        <p className="swap mt-6 max-w-md text-lg text-muted-foreground">Find tenants or buyers, then run your property from one dashboard.</p>
-        <div className="swap mt-8 flex flex-wrap gap-3">
-          <Link to="/contact" className="rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground">List your property — free</Link>
-          <Link to="/platform" className="rounded-full bg-secondary px-6 py-3.5 text-sm font-medium">Explore the platform</Link>
-        </div>
-        <div className="swap mt-8 flex items-center gap-3 text-sm text-muted-foreground">
-          <div className="flex -space-x-2">{["FM", "LV", "RD", "AK"].map((i, k) => <span key={i} className={`grid h-9 w-9 place-items-center rounded-full text-xs font-semibold ring-2 ring-background ${["bg-mint", "bg-blush", "bg-cream", "bg-accent"][k]}`}>{i}</span>)}</div>
-          <span><b className="text-foreground">1,200+</b> owners · <Star className="inline h-3.5 w-3.5 fill-primary text-primary" /> 4.8</span>
+    <div className="mt-14">
+      <div className="mx-auto max-w-3xl text-center">
+        <p className="swap inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" />For home owners · List free, pay only when you grow</p>
+        <h1 className="swap mt-6 text-5xl font-bold leading-[0.95] md:text-7xl">Your property, <span className="text-primary">rented faster</span> and run on autopilot.</h1>
+        <p className="swap mx-auto mt-6 max-w-xl text-lg text-muted-foreground">List your flat, PG or building in minutes. Verified tenants find you, rent arrives on time, and repairs get tracked — all from one app.</p>
+        <div className="swap mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground">List your property — free <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/platform" className="rounded-full bg-secondary px-7 py-4 text-sm font-medium">See how it works</Link>
         </div>
       </div>
-      <div className="relative md:col-span-6">
-        <div className="swap"><DashboardMock /></div>
-        <FloatChip className="-left-4 -bottom-5"><Bell className="h-4 w-4 text-primary" />New lead · Verdant Heights</FloatChip>
+
+      <div className="swap relative mt-14 grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
+        <HeroStep n="1" title="You list" className="bg-card shadow-soft">
+          <img src={images.p1} alt="Your listed flat" className="h-32 w-full rounded-2xl object-cover" />
+          <p className="mt-3 text-sm font-semibold">2 BHK · Koregaon Park</p>
+          <p className="text-xs text-muted-foreground">₹36,000/mo · Live in 4 min</p>
+        </HeroStep>
+        <FlowArrow />
+        <HeroStep n="2" title="Tenants find you" className="bg-blush">
+          <div className="space-y-2">
+            {[["Ananya R.", "Verified · Visit Sat 11 AM"], ["Karan S.", "Verified · Moving 1 Jan"], ["Meera J.", "Asked about parking"]].map(([n, d]) => (
+              <div key={n} className="flex items-center gap-3 rounded-2xl bg-card p-2.5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-primary">{n?.slice(0, 1)}</span>
+                <div className="min-w-0"><p className="truncate text-sm font-medium">{n}</p><p className="truncate text-xs text-muted-foreground">{d}</p></div>
+              </div>
+            ))}
+          </div>
+        </HeroStep>
+        <FlowArrow />
+        <HeroStep n="3" title="You get paid" className="bg-ink text-ink-foreground">
+          <p className="text-xs opacity-70">Rent received</p>
+          <p className="font-display text-4xl font-bold">₹36,000</p>
+          <p className="mt-1 flex items-center gap-1.5 text-xs opacity-80"><CheckCircle2 className="h-3.5 w-3.5" />Paid on 1 Dec · auto receipt sent</p>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            {[["0%", "brokerage"], ["18d", "to fill"], ["98%", "on time"]].map(([v, l]) => <div key={l} className="rounded-xl bg-ink-foreground/10 py-2"><b className="block text-base">{v}</b>{l}</div>)}
+          </div>
+        </HeroStep>
+      </div>
+
+      <div className="swap mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2"><div className="flex -space-x-2">{["FM", "LV", "RD", "AK"].map((i, k) => <span key={i} className={`grid h-8 w-8 place-items-center rounded-full text-[10px] font-semibold ring-2 ring-background ${["bg-mint", "bg-blush", "bg-cream", "bg-accent"][k]}`}>{i}</span>)}</div><b className="text-foreground">1,200+</b> owners</span>
+        <span className="flex items-center gap-1"><Star className="h-4 w-4 fill-primary text-primary" /><b className="text-foreground">4.8</b> average rating</span>
+        <span className="flex items-center gap-1"><Wallet className="h-4 w-4 text-primary" /><b className="text-foreground">₹42 Cr</b> rent collected</span>
       </div>
     </div>
+  );
+}
+
+function HeroStep({ n, title, className, children }: { n: string; title: string; className: string; children: ReactNode }) {
+  return (
+    <div className={`rounded-[2rem] p-5 ${className}`}>
+      <p className="mb-4 flex items-center gap-2 text-sm font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs text-primary-foreground">{n}</span>{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function FlowArrow() {
+  return (
+    <svg viewBox="0 0 48 24" className="mx-auto h-6 w-12 rotate-90 text-primary md:rotate-0" aria-hidden>
+      <path d="M2 12h40m-8-8 8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 4" />
+    </svg>
   );
 }
 

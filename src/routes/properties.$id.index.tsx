@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  BedDouble, Bath, Maximize, MapPin, Eye, Check, Building2, CalendarDays, Star, Heart, Share2, Sofa, Compass, Layers, Hammer,
+  BedDouble, Bath, Maximize, MapPin, Eye, Building2, CalendarDays, Star, Heart, Share2, Sofa, Compass, Layers, Hammer,
   Train, HeartPulse, GraduationCap, ShoppingBag, Briefcase, ShieldCheck, MessageSquare, Phone, Images, Clock,
 } from "lucide-react";
 import { formatPrice, getProperty, properties, type Property } from "@/data/properties";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { MapIllo } from "@/components/site/Illustrations";
 import { Reveal } from "@/components/site/Reveal";
+import { FacilitiesSection, FloorPlan, Included, PropertyFaq } from "@/components/property/Facilities";
 
 export const Route = createFileRoute("/properties/$id/")({
   loader: ({ params }) => {
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/properties/$id/")({
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const nearIcon: Record<string, typeof Train> = { Transit: Train, Health: HeartPulse, Education: GraduationCap, "Daily needs": ShoppingBag, Work: Briefcase };
-const tabs = [["overview", "Overview"], ["units", "Units & pricing"], ["amenities", "Amenities"], ["location", "Location"], ["reviews", "Reviews"]] as const;
+const tabs = [["overview", "Overview"], ["units", "Units & pricing"], ["amenities", "Facilities"], ["plan", "Floor plan"], ["location", "Location"], ["reviews", "Reviews"]] as const;
 
 const reviews = [
   { n: "Rahul M.", d: "Oct 2026", r: 5, t: "Very well maintained. The manager responds fast and the portal makes paying rent easy." },
@@ -132,15 +133,15 @@ function Detail() {
           </section>
 
           <section id="amenities" className="scroll-mt-44">
-            <h2 className="text-2xl font-bold">Amenities</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {p.amenities.map((a) => <li key={a} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 text-sm ring-1 ring-border"><span className="grid h-8 w-8 place-items-center rounded-xl bg-mint"><Check className="h-4 w-4 text-primary" /></span>{a}</li>)}
-            </ul>
+            <FacilitiesSection p={p} />
             <h3 className="mt-10 text-lg font-semibold">House rules</h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {p.rules.map((r) => <li key={r} className="rounded-2xl bg-blush px-4 py-3 text-sm">{r}</li>)}
             </ul>
           </section>
+
+          <section id="plan" className="scroll-mt-44"><FloorPlan p={p} /></section>
+          <section className="scroll-mt-44"><Included p={p} /></section>
 
           <section id="location" className="scroll-mt-44">
             <h2 className="text-2xl font-bold">Location</h2>
@@ -178,6 +179,7 @@ function Detail() {
               </div>
             </div>
           </section>
+          <section><PropertyFaq /></section>
         </div>
 
         <Sidebar p={p} />
