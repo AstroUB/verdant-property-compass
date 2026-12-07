@@ -12,6 +12,8 @@ import { PropertyCard } from "@/components/site/PropertyCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useLiquidGL } from "@/components/site/useLiquidGL";
 import { faqs, images, properties } from "@/data/properties";
+import { SeekerExtras } from "@/components/home/SeekerExtras";
+import { OwnerExtras } from "@/components/home/OwnerExtras";
 
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(z.object({ for: fallback(z.string(), "seekers").default("seekers") })),
@@ -98,8 +100,9 @@ const ownerFaqs = [
 
 function Index() {
   const { for: aud } = Route.useSearch();
-  const audience: Audience = aud === "owners" ? "owners" : "seekers";
   const navigate = Route.useNavigate();
+  const [audience, setAud] = useState<Audience>(aud === "owners" ? "owners" : "seekers");
+  useEffect(() => { setAud(aud === "owners" ? "owners" : "seekers"); }, [aud]);
   const bodyRef = useRef<HTMLDivElement>(null);
   useLiquidGL(".liquid-toggle");
 
@@ -112,16 +115,19 @@ function Index() {
     return () => ctx.revert();
   }, [audience]);
 
-  const setAudience = (a: Audience) => navigate({ to: ".", search: { for: a }, replace: true, resetScroll: false });
+  const setAudience = (a: Audience) => {
+    setAud(a);
+    void navigate({ to: ".", search: { for: a }, replace: true, resetScroll: false });
+  };
 
   return (
     <div ref={bodyRef}>
       <section className="mx-auto max-w-6xl px-6 pt-32">
-        <div className="flex justify-center">
+        <div className="relative z-20 flex justify-center">
           <div role="tablist" aria-label="I am" className="relative inline-flex rounded-full border border-card p-1.5 shadow-soft">
             <div aria-hidden className="liquid-toggle liquidGL pointer-events-none absolute inset-0 rounded-full" />
             {([["seekers", "Looking for a home"], ["owners", "I own a property"]] as const).map(([v, l]) => (
-              <button key={v} data-liquid-ignore role="tab" aria-selected={audience === v} onClick={() => setAudience(v)}
+              <button type="button" key={v} data-liquid-ignore role="tab" aria-selected={audience === v} onClick={() => setAudience(v)}
                 className={`relative z-10 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-300 ${audience === v ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"}`}>
                 {l}
               </button>
@@ -145,6 +151,8 @@ function Index() {
       {audience === "seekers" ? <SeekerBody /> : <OwnerBody />}
 
       <Steps audience={audience} />
+
+      {audience === "seekers" ? <SeekerExtras /> : <OwnerExtras />}
 
       <Testimonials items={audience === "seekers" ? seekerTestimonials : ownerTestimonials} />
 
