@@ -4,6 +4,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { Search, LayoutGrid, List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { MapIllo } from "@/components/site/Illustrations";
 import { formatPrice, properties } from "@/data/properties";
@@ -55,7 +56,10 @@ function Listings() {
   const navigate = Route.useNavigate();
   const [hover, setHover] = useState<string>();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const set = (patch: Partial<S>) => navigate({ to: ".", search: (p) => ({ ...p, ...patch }), replace: true, resetScroll: false });
+  const set = (patch: Partial<S>) => {
+    navigate({ to: ".", search: (p) => ({ ...p, ...patch }), replace: true, resetScroll: false });
+    if (Object.keys(patch).some((k) => !["q", "view", "sort"].includes(k))) toast.success("Filters applied !", { id: "filters", duration: 2000 });
+  };
   const term = q.toLowerCase();
   const list = properties
     .filter((p) => (listing === "all" || p.listing === listing) && (type === "All" || p.type === type) && p.beds >= beds && (furnishing === "any" || p.furnishing === furnishing) && (city === "All" || p.city === city) && (!maxPrice || p.listing === "sale" || p.price <= maxPrice) && p.baths >= baths && p.area >= minArea && p.rating >= rating && (!avail || p.available > 0) && (!tag || p.tags.includes(tag)) && amenList.every((a: string) => p.amenities.some((x) => x.toLowerCase().includes(a.toLowerCase()))) && (!term || `${p.name} ${p.city} ${p.locality}`.toLowerCase().includes(term)))
@@ -107,18 +111,12 @@ function Listings() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pt-28 sm:px-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Marketplace</p>
-          <h1 className="mt-2 text-4xl font-bold md:text-5xl">Properties</h1>
-        </div>
-        <label className="flex items-center gap-2 rounded-2xl bg-card px-4 ring-1 ring-border md:w-96">
-          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <input value={q} onChange={(e) => set({ q: e.target.value })} placeholder="City, locality or name" aria-label="Search" className="w-full bg-transparent py-3 text-sm outline-hidden" />
-        </label>
+      <div>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Marketplace</p>
+        <h1 className="mt-2 text-4xl font-bold md:text-5xl">Properties</h1>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-3xl bg-card p-6 ring-1 ring-border">{Filters}</div>
         </aside>
@@ -126,8 +124,12 @@ function Listings() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-card p-2 ring-1 ring-border">
             <button type="button" onClick={() => setFiltersOpen(true)} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-sm font-medium lg:hidden"><SlidersHorizontal className="h-4 w-4" />Filters</button>
+            <label className="flex min-w-0 flex-1 basis-56 items-center gap-2 rounded-xl bg-secondary px-3">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <input value={q} onChange={(e) => set({ q: e.target.value })} placeholder="City, locality or name" aria-label="Search" className="w-full bg-transparent py-2 text-sm outline-hidden" />
+            </label>
             <p className="px-2 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{list.length}</span> results</p>
-            <select value={sort} onChange={(e) => set({ sort: e.target.value })} aria-label="Sort" className="ml-auto rounded-xl bg-secondary px-3 py-2 text-sm">
+            <select value={sort} onChange={(e) => set({ sort: e.target.value })} aria-label="Sort" className="rounded-xl bg-secondary px-3 py-2 text-sm">
               <option value="featured">Featured</option>
               <option value="newest">Newest</option>
               <option value="rating">Top rated</option>
@@ -155,7 +157,18 @@ function Listings() {
               {list.map((p) => <PropertyCard key={p.id} p={p} layout={view === "list" ? "row" : "auto"} />)}
             </div>
           )}
-          {list.length === 0 && <p className="mt-6 rounded-3xl bg-secondary p-12 text-center text-muted-foreground">No properties match these filters.</p>}
+          {list.length === 0 && (
+            <>
+              <p className="mt-6 rounded-3xl bg-secondary p-8 text-center text-muted-foreground">No properties match these filters. <Link to="/properties" className="font-medium text-primary">Reset filters</Link></p>
+              <section className="mt-10">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">You might like</p>
+                <h2 className="mt-1 text-2xl font-bold">Recommended properties</h2>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {[...properties].sort((a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating).slice(0, 4).map((p) => <PropertyCard key={p.id} p={p} />)}
+                </div>
+              </section>
+            </>
+          )}
         </div>
       </div>
 
