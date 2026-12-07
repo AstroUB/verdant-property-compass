@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Frontend only: all content is static in src/data/*.ts; no backend calls. Why: user requested static UI over an existing backend.
+- Animations use GSAP (src/components/site/Reveal.tsx for scroll reveals). Why: user's chosen animation library.
+- Glass effects: add `liquidGL` class + a unique class and call useLiquidGL(selector); liquidGL loads from jsDelivr at runtime with CSS blur fallback. Why: library is not on npm.
+- Fonts: DM Sans for headings (--font-display), Inter for body (--font-sans).

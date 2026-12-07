@@ -1,0 +1,53 @@
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useLiquidGL } from "./useLiquidGL";
+
+const nav = [
+  { to: "/properties", label: "Properties" },
+  { to: "/about", label: "About" },
+  { to: "/faq", label: "FAQ" },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+export function Logo() {
+  return (
+    <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground">N</span>
+      Najm Living
+    </Link>
+  );
+}
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  useLiquidGL(".liquid-nav");
+  return (
+    <header className="fixed inset-x-0 top-4 z-50 px-4">
+      <div className="liquid-nav liquidGL mx-auto flex max-w-6xl items-center justify-between rounded-full border border-card/60 px-4 py-2.5 shadow-soft">
+        <Logo />
+        <nav className="hidden items-center gap-1 md:flex">
+          {nav.map((n) => (
+            <Link key={n.to} to={n.to} className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary" activeProps={{ className: "bg-secondary text-foreground" }}>
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden items-center gap-2 md:flex">
+          <a href="#" className="rounded-full px-4 py-2 text-sm font-medium">Tenant login</a>
+          <Link to="/properties" className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Find a home</Link>
+        </div>
+        <button className="md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+      {open && (
+        <div className="mx-auto mt-2 max-w-6xl rounded-3xl bg-card p-3 shadow-soft md:hidden">
+          {nav.map((n) => (
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-sm font-medium hover:bg-secondary">{n.label}</Link>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}
