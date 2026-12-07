@@ -34,15 +34,22 @@ export function EmiCalculator() {
 export function Affordability() {
   const [income, setIncome] = useState(150000);
   const rent = income * 0.3;
+  const remaining = income - rent;
   return (
-    <div className="rounded-3xl bg-card p-8">
+    <div className="flex h-full flex-col rounded-3xl bg-card p-8">
       <p className="font-display text-xl font-semibold">How much rent can I afford?</p>
+      <p className="mt-2 text-sm text-muted-foreground">A simple guide using 30% of your monthly take-home.</p>
       <div className="mt-6"><Range label="Monthly take-home" value={income} min={20000} max={600000} step={5000} onChange={setIncome} fmt={inr} /></div>
       <div className="mt-8 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-mint p-5"><p className="text-sm text-muted-foreground">Comfortable rent</p><p className="font-display text-2xl font-bold text-primary">{inr(rent)}</p></div>
         <div className="rounded-2xl bg-blush p-5"><p className="text-sm text-muted-foreground">Deposit (≈2 months)</p><p className="font-display text-2xl font-bold">{inr(rent * 2)}</p></div>
       </div>
-      <Link to="/properties" search={{ listing: "rent" }} className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary">See homes in budget <ArrowRight className="h-4 w-4" /></Link>
+      <div className="mt-5 rounded-2xl bg-secondary p-4">
+        <div className="flex items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Left for savings & expenses</span><span className="font-semibold">{inr(remaining)}</span></div>
+        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-card" aria-hidden="true"><span className="w-[30%] bg-primary" /><span className="flex-1 bg-accent" /></div>
+        <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>30% rent</span><span>70% everything else</span></div>
+      </div>
+      <Link to="/properties" search={{ listing: "rent" }} className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5">See homes in budget <ArrowRight className="h-4 w-4" /></Link>
     </div>
   );
 }

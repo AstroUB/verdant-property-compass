@@ -3,7 +3,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
-import { ArrowRight, Search, CheckCircle2, Sparkles, Bell, Wallet, Wrench, Quote, Star } from "lucide-react";
+import { ArrowRight, Search, CheckCircle2, Sparkles, Bell, Wallet, Wrench, Quote, Star, Clock3, ShieldCheck, Zap, Droplets } from "lucide-react";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useLiquidGL } from "@/components/site/useLiquidGL";
@@ -105,10 +105,16 @@ function SeekerHero() {
       </div>
       <div className="relative md:col-span-6">
         <div className="swap grid grid-cols-5 gap-3">
-          <img src={images.p1} alt="Bright living room" fetchPriority="high" className="col-span-3 h-[440px] w-full rounded-[2rem] object-cover" />
+          <div className="group col-span-3 overflow-hidden rounded-[2rem]">
+            <img src={images.p1} alt="Bright living room" fetchPriority="high" className="h-[440px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+          </div>
           <div className="col-span-2 grid gap-3">
-            <img src={images.hero} alt="Residential tower" className="h-[214px] w-full rounded-[2rem] object-cover" />
-            <img src={images.p3} alt="Villa with pool" className="h-[214px] w-full rounded-[2rem] object-cover" />
+            <div className="group overflow-hidden rounded-[2rem]">
+              <img src={images.hero} alt="Residential tower" className="h-[214px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+            </div>
+            <div className="group overflow-hidden rounded-[2rem]">
+              <img src={images.p3} alt="Villa with pool" className="h-[214px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+            </div>
           </div>
         </div>
         <FloatChip className="-left-4 bottom-10"><CheckCircle2 className="h-4 w-4 text-primary" />Verified by owner</FloatChip>
@@ -162,17 +168,7 @@ function SeekerPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-2">
-        <div>
-          <SectionHead eyebrow="After you move in" title="Your home, in your pocket" />
-          <ul className="mt-8 space-y-4">
-            {([[Wallet, "Pay rent & bills online"], [Wrench, "Raise and track repairs"], [Bell, "Get building notices"]] as const).map(([I, t]) => (
-              <li key={t} className="flex items-center gap-4"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-mint"><I className="h-5 w-5 text-primary" /></span><span className="font-medium">{t}</span></li>
-            ))}
-          </ul>
-        </div>
-        <PhoneMock />
-      </section>
+      <TenantPortalSection />
 
       <Voices items={[["Found my flat on Sunday, keys by Friday.", "Ananya R.", "Tenant, Bengaluru"], ["Clear titles, real photos, no broker.", "Kabir & Meera", "Buyers, Pune"], ["Plumbing fixed the same day I raised it.", "Ishaan P.", "PG resident"]]} />
 
@@ -181,17 +177,89 @@ function SeekerPage() {
   );
 }
 
-function PhoneMock() {
+type TenantView = "rent" | "repairs" | "notices";
+
+const tenantFeatures = [
+  { id: "rent" as const, icon: Wallet, title: "Pay rent & bills online", text: "See due dates, pay securely and download receipts." },
+  { id: "repairs" as const, icon: Wrench, title: "Raise and track repairs", text: "Add photos and follow every update until it is fixed." },
+  { id: "notices" as const, icon: Bell, title: "Get building notices", text: "Never miss maintenance, amenities or community updates." },
+];
+
+function TenantPortalSection() {
+  const [active, setActive] = useState<TenantView>("rent");
+  return (
+    <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-2">
+      <div>
+        <SectionHead eyebrow="After you move in" title="Your home, in your pocket" text="One resident app for the everyday things. Hover or tap a feature to see it in action." />
+        <div role="tablist" aria-label="Resident app features" aria-orientation="vertical" className="mt-8 space-y-3">
+          {tenantFeatures.map((feature) => {
+            const Icon = feature.icon;
+            const selected = active === feature.id;
+            return (
+              <button
+                key={feature.id}
+                id={`tenant-tab-${feature.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`tenant-panel-${feature.id}`}
+                onMouseEnter={() => setActive(feature.id)}
+                onFocus={() => setActive(feature.id)}
+                onClick={() => setActive(feature.id)}
+                className={`flex w-full items-center gap-4 rounded-3xl p-4 text-left transition-all duration-300 ${selected ? "bg-card shadow-soft ring-1 ring-border" : "bg-secondary/70 hover:-translate-y-0.5 hover:bg-card"}`}
+              >
+                <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-mint text-primary"}`}><Icon className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1"><span className="block font-display font-semibold">{feature.title}</span><span className="mt-1 block text-sm text-muted-foreground">{feature.text}</span></span>
+                <ArrowRight className={`h-4 w-4 shrink-0 text-primary transition-transform ${selected ? "translate-x-0" : "-translate-x-1 opacity-0"}`} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <PhoneMock view={active} />
+    </section>
+  );
+}
+
+function PhoneMock({ view }: { view: TenantView }) {
   return (
     <div className="relative mx-auto">
-      <div className="absolute -inset-8 rounded-[3rem] bg-blush" />
-      <div className="relative w-72 rounded-[2.5rem] bg-ink p-3 shadow-soft">
-        <div className="space-y-3 rounded-[2rem] bg-background p-5">
-          <p className="text-xs text-muted-foreground">Good evening, Ananya</p>
-          <div className="rounded-2xl bg-primary p-4 text-primary-foreground"><p className="text-xs opacity-80">Rent due in 5 days</p><p className="font-display text-2xl font-bold">₹42,000</p></div>
-          {([[Wallet, "Electricity bill", "₹1,840"], [Wrench, "Leaking tap", "In progress"], [Bell, "Water shutdown Sat", "Notice"]] as const).map(([I, t, v]) => (
-            <div key={t} className="flex items-center gap-3 rounded-2xl bg-secondary p-3 text-sm"><I className="h-4 w-4 text-primary" /><span className="flex-1">{t}</span><span className="text-xs text-muted-foreground">{v}</span></div>
-          ))}
+      <div className={`absolute -inset-8 rounded-[3rem] transition-colors duration-500 ${view === "rent" ? "bg-blush" : view === "repairs" ? "bg-mint" : "bg-cream"}`} />
+      <div className="relative w-72 rounded-[2.5rem] bg-ink p-3 shadow-soft sm:w-80">
+        <div className="rounded-[2rem] bg-background p-5">
+          <div className="mb-4 flex items-center justify-between"><p className="font-display text-sm font-semibold">Urban resident</p><span className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Flat 1204</span></div>
+          <div key={view} id={`tenant-panel-${view}`} role="tabpanel" aria-labelledby={`tenant-tab-${view}`} className="min-h-[360px]">
+            {view === "rent" && (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">Good evening, Ananya</p>
+                <div className="rounded-2xl bg-primary p-4 text-primary-foreground"><p className="text-xs opacity-80">Rent due in 5 days</p><div className="mt-1 flex items-end justify-between"><p className="font-display text-2xl font-bold">₹42,000</p><span className="rounded-full bg-primary-foreground/15 px-2.5 py-1 text-[10px]">Pay now</span></div></div>
+                <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3 text-sm"><Zap className="h-4 w-4 text-primary" /><span className="flex-1">Electricity bill</span><span className="text-xs font-medium">₹1,840</span></div>
+                <div className="rounded-2xl bg-mint p-4"><p className="flex items-center gap-2 text-xs font-medium text-primary"><CheckCircle2 className="h-4 w-4" />November rent paid</p><p className="mt-2 text-[11px] text-muted-foreground">Receipt #UR-1048 · Download</p></div>
+              </div>
+            )}
+            {view === "repairs" && (
+              <div className="space-y-3">
+                <div className="flex items-start justify-between"><div><p className="text-xs text-muted-foreground">Request #2481</p><p className="mt-1 font-display text-lg font-semibold">Leaking kitchen tap</p></div><span className="rounded-full bg-blush px-2.5 py-1 text-[10px] font-medium">In progress</span></div>
+                <div className="rounded-2xl bg-secondary p-4">
+                  {[[CheckCircle2, "Request received", "Today, 9:12 AM"], [Clock3, "Plumber assigned", "Arrives by 4 PM"], [Wrench, "Repair & review", "Pending"]].map(([Icon, title, detail], index) => {
+                    const StepIcon = Icon as typeof Wrench;
+                    return <div key={title as string} className="relative flex gap-3 pb-4 last:pb-0">{index < 2 && <span className="absolute left-[11px] top-6 h-full w-px bg-border" />}<StepIcon className={`relative h-[22px] w-[22px] rounded-full bg-secondary ${index < 2 ? "text-primary" : "text-muted-foreground"}`} /><div><p className="text-xs font-medium">{title as string}</p><p className="mt-0.5 text-[11px] text-muted-foreground">{detail as string}</p></div></div>;
+                  })}
+                </div>
+                <div className="flex items-center gap-3 rounded-2xl bg-mint p-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-card text-xs font-bold text-primary">RK</span><div className="flex-1"><p className="text-xs font-medium">Ravi K. · Plumber</p><p className="text-[11px] text-muted-foreground">Verified service partner</p></div></div>
+                <p className="rounded-full bg-primary py-2.5 text-center text-xs font-medium text-primary-foreground">Add an update</p>
+              </div>
+            )}
+            {view === "notices" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between"><p className="font-display text-lg font-semibold">Building notices</p><span className="rounded-full bg-blush px-2 py-1 text-[10px] font-medium">2 new</span></div>
+                <div className="rounded-2xl bg-mint p-4"><div className="flex items-center gap-2 text-xs font-semibold text-primary"><Droplets className="h-4 w-4" />Water maintenance</div><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Saturday, 10 AM–2 PM. Please store water in advance.</p><p className="mt-3 text-[10px] font-medium">Block A · All residents</p></div>
+                <div className="flex gap-3 rounded-2xl bg-secondary p-3"><Bell className="h-4 w-4 shrink-0 text-primary" /><div><p className="text-xs font-medium">Gym closed on Sunday</p><p className="mt-1 text-[11px] text-muted-foreground">Annual equipment service</p></div></div>
+                <div className="flex gap-3 rounded-2xl bg-secondary p-3"><Sparkles className="h-4 w-4 shrink-0 text-primary" /><div><p className="text-xs font-medium">Community brunch</p><p className="mt-1 text-[11px] text-muted-foreground">Sunday 11 AM · Rooftop deck</p></div></div>
+                <p className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-primary" />Only from your verified property team</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -204,12 +272,11 @@ function OwnerHero() {
   return (
     <div className="mt-14">
       <div className="mx-auto max-w-3xl text-center">
-        <p className="swap inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" />For home owners · List free, pay only when you grow</p>
-        <h1 className="swap mt-6 text-5xl font-bold leading-[0.95] md:text-7xl">Your property, <span className="text-primary">rented faster</span> and run on autopilot.</h1>
+        <h1 className="swap text-5xl font-bold leading-[0.95] md:text-7xl">Your property, <span className="text-primary">rented faster</span> and run on autopilot.</h1>
         <p className="swap mx-auto mt-6 max-w-xl text-lg text-muted-foreground">List your flat, PG or building in minutes. Verified tenants find you, rent arrives on time, and repairs get tracked — all from one app.</p>
         <div className="swap mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground">List your property — free <ArrowRight className="h-4 w-4" /></Link>
-          <Link to="/platform" className="rounded-full bg-secondary px-7 py-4 text-sm font-medium">See how it works</Link>
+          <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-medium text-primary-foreground shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">List your property — free <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></Link>
+          <Link to="/platform" className="group inline-flex items-center gap-2 rounded-full bg-secondary px-7 py-4 text-sm font-medium ring-1 ring-transparent transition-all duration-300 hover:-translate-y-1 hover:bg-card hover:shadow-soft hover:ring-border">See how it works <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></Link>
         </div>
       </div>
 
