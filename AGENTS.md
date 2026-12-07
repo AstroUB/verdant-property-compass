@@ -32,5 +32,6 @@ use the editor.
 ## Project rules
 - Frontend only: all content is static in src/data/*.ts; no backend calls. Why: user requested static UI over an existing backend.
 - Animations use GSAP (src/components/site/Reveal.tsx for scroll reveals). Why: user's chosen animation library.
-- Glass effects: add `liquidGL` class + a unique class and call useLiquidGL(selector); liquidGL loads from jsDelivr at runtime with CSS blur fallback. Why: library is not on npm.
+- Glass effects: put an empty absolutely-positioned `.liquidGL` + unique class layer behind content, mark the content `data-liquid-ignore`, and call useLiquidGL(selector). Why: liquidGL otherwise blocks clicks and refracts a stale snapshot of its own content.
+- Home page content is driven by the `for` search param (seekers | owners). Why: the audience toggle swaps the whole landing page and should be linkable.
 - Fonts: DM Sans for headings (--font-display), Inter for body (--font-sans).

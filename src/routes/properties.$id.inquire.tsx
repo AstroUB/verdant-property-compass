@@ -11,9 +11,9 @@ export const Route = createFileRoute("/properties/$id/inquire")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `Enquire about ${loaderData.name} — Najm Living` : "Enquire — Najm Living" },
+      { title: loaderData ? `Enquire about ${loaderData.name} — Urban Real Estate` : "Enquire — Urban Real Estate" },
       { name: "description", content: "Send an enquiry and a property manager will call you back within one working day." },
-      { property: "og:title", content: "Enquire — Najm Living" },
+      { property: "og:title", content: "Enquire — Urban Real Estate" },
       { property: "og:description", content: "Book a viewing for this property." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -6,9 +6,9 @@ import { images } from "@/data/properties";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Najm Living" },
+      { title: "About — Urban Real Estate" },
       { name: "description", content: "We connect renters with professionally managed homes and give owners the tools to run them." },
-      { property: "og:title", content: "About — Najm Living" },
+      { property: "og:title", content: "About — Urban Real Estate" },
       { property: "og:description", content: "Professionally managed rentals, built around people." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/about")({
 function About() {
   return (
     <>
-      <PageHero eyebrow="About" title="Renting, done properly." text="We started Najm Living because renting in India deserved the same care as owning." />
+      <PageHero eyebrow="About" title="Renting, done properly." text="We started Urban Real Estate because renting in India deserved the same care as owning." />
       <section className="mx-auto max-w-6xl px-6">
         <img src={images.p4} alt="Rooftop amenity area" className="aspect-[16/7] w-full rounded-[2rem] object-cover" />
         <Reveal className="mt-20 grid gap-10 md:grid-cols-3">

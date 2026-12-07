@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Najm Living — Managed homes, PGs & villas" },
+      { title: "Urban Real Estate — Managed homes, PGs & villas" },
       { name: "description", content: "Find verified apartments, PGs and villas listed directly by owners and run by professional property managers." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Najm Living — Managed homes, PGs & villas" },
+      { property: "og:title", content: "Urban Real Estate — Managed homes, PGs & villas" },
       { property: "og:description", content: "Find verified apartments, PGs and villas listed directly by owners and run by professional property managers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

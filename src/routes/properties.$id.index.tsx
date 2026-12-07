@@ -14,14 +14,14 @@ export const Route = createFileRoute("/properties/$id/")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.name}, ${loaderData.locality} — Najm Living` },
+          { title: `${loaderData.name}, ${loaderData.locality} — Urban Real Estate` },
           { name: "description", content: loaderData.summary },
-          { property: "og:title", content: `${loaderData.name} — Najm Living` },
+          { property: "og:title", content: `${loaderData.name} — Urban Real Estate` },
           { property: "og:description", content: loaderData.summary },
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },
         ]
-      : [{ title: "Property — Najm Living" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Property — Urban Real Estate" }, { name: "robots", content: "noindex" }],
   }),
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-6 pt-40 text-center">

@@ -6,10 +6,10 @@ import { faqs } from "@/data/properties";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Najm Living" },
+      { title: "FAQ — Urban Real Estate" },
       { name: "description", content: "Answers about viewings, brokerage, rent payments, maintenance and amenity bookings." },
-      { property: "og:title", content: "FAQ — Najm Living" },
-      { property: "og:description", content: "Common questions about renting with Najm Living." },
+      { property: "og:title", content: "FAQ — Urban Real Estate" },
+      { property: "og:description", content: "Common questions about renting with Urban Real Estate." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -11,7 +11,7 @@ export function PropertyCard({ p }: { p: Property }) {
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img src={p.cover} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-medium text-foreground">{p.type}</span>
+        <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-medium text-foreground">{p.listing === "sale" ? "For sale" : "For rent"} · {p.type}</span>
         {p.featured && <span className="absolute right-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">Featured</span>}
       </div>
       <div className="space-y-3 p-5">

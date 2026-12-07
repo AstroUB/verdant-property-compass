@@ -13,8 +13,8 @@ const nav = [
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground">N</span>
-      Najm Living
+      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground">U</span>
+      Urban Real Estate
     </Link>
   );
 }
@@ -24,7 +24,9 @@ export function SiteHeader() {
   useLiquidGL(".liquid-nav");
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
-      <div className="liquid-nav liquidGL mx-auto flex max-w-6xl items-center justify-between rounded-full border border-card/60 px-4 py-2.5 shadow-soft">
+      <div className="relative mx-auto max-w-6xl rounded-full border border-card/60 shadow-soft">
+        <div aria-hidden className="liquid-nav liquidGL pointer-events-none absolute inset-0 rounded-full" />
+        <div data-liquid-ignore className="relative z-10 flex items-center justify-between px-4 py-2.5">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex">
           {nav.map((n) => (
@@ -34,12 +36,13 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <a href="#" className="rounded-full px-4 py-2 text-sm font-medium">Tenant login</a>
+          <Link to="/" search={{ for: "owners" }} className="rounded-full px-4 py-2 text-sm font-medium">For owners</Link>
           <Link to="/properties" className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Find a home</Link>
         </div>
         <button className="md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
+        </div>
       </div>
       {open && (
         <div className="mx-auto mt-2 max-w-6xl rounded-3xl bg-card p-3 shadow-soft md:hidden">

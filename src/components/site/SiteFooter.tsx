@@ -24,10 +24,10 @@ export function SiteFooter() {
         ))}
         <div className="md:col-span-3">
           <p className="text-xs uppercase tracking-widest text-ink-foreground/50">Office</p>
-          <p className="mt-4 text-sm text-ink-foreground/80">12 Residency Road<br />Bengaluru 560025<br />hello@najmliving.in</p>
+          <p className="mt-4 text-sm text-ink-foreground/80">12 Residency Road<br />Bengaluru 560025<br />hello@urbanrealestate.in</p>
         </div>
       </div>
-      <div className="border-t border-ink-foreground/10 py-6 text-center text-xs text-ink-foreground/50">© 2026 Najm Living. All rights reserved.</div>
+      <div className="border-t border-ink-foreground/10 py-6 text-center text-xs text-ink-foreground/50">© 2026 Urban Real Estate. All rights reserved.</div>
     </footer>
   );
 }
