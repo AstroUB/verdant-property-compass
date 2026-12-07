@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useLiquidGL } from "./useLiquidGL";
+import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/properties", label: "Properties" },
@@ -21,11 +22,30 @@ export function Logo() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useLiquidGL(".liquid-nav");
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
-      <div className="relative mx-auto max-w-6xl rounded-full border border-card/60 shadow-soft">
-        <div aria-hidden className="liquid-nav liquidGL pointer-events-none absolute inset-0 rounded-full" />
+      <div
+        className={cn(
+          "relative mx-auto max-w-6xl rounded-full border transition-all duration-500 ease-out",
+          scrolled
+            ? "-translate-y-[3px] border-card/60 shadow-soft"
+            : "translate-y-0 border-transparent shadow-none",
+        )}
+      >
+        <div
+          aria-hidden
+          className="liquid-nav liquidGL pointer-events-none absolute inset-0 rounded-full"
+        />
         <div data-liquid-ignore className="relative z-10 flex items-center justify-between px-4 py-2.5">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex">
