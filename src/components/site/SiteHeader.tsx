@@ -39,7 +39,7 @@ export function SiteHeader() {
         className={cn(
           "relative mx-auto max-w-6xl rounded-full border transition-all duration-500 ease-out",
           scrolled
-            ? "-translate-y-[3px] border-card/60 shadow-soft"
+            ? "-translate-y-[3px] border-card/60 shadow-[0_12px_32px_-10px_oklch(0.17_0.01_160/0.28),0_2px_8px_-2px_oklch(0.17_0.01_160/0.12)]"
             : "translate-y-0 border-transparent shadow-none",
         )}
       >
