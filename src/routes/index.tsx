@@ -12,6 +12,7 @@ import { DashboardMock, ListingMock, LeadsMock, RentMock, TasksMock } from "@/co
 import { EmiCalculator, Affordability } from "@/components/home/Calculators";
 import { Estimator } from "@/components/home/Estimator";
 import { SectionHead } from "@/components/home/shared";
+import { OwnerStats, OwnerBento, ProfitBreakdown, FeatureTabs, OwnerCompare, OwnerTypes } from "@/components/home/OwnerDetails";
 import { images, properties } from "@/data/properties";
 
 export const Route = createFileRoute("/")({
@@ -234,6 +235,10 @@ function OwnerPage({ onSwitch }: { onSwitch: () => void }) {
   return (
     <>
       <IlloSteps eyebrow="How it works" title="From empty to full house" steps={[[ListIllo, "List", "Add your property for rent or sale."], [LeadsIllo, "Fill", "Enquiries flow into your lead pipeline."], [ManageIllo, "Manage", "Rent, repairs and residents in one place."]]} />
+      <OwnerStats />
+      <OwnerBento />
+      <ProfitBreakdown />
+      <FeatureTabs />
 
       <section className="mx-auto max-w-6xl space-y-6 px-6 pb-24">
         {features.map((f, i) => (
@@ -256,6 +261,9 @@ function OwnerPage({ onSwitch }: { onSwitch: () => void }) {
         </div>
         <Estimator />
       </section>
+
+      <OwnerCompare />
+      <OwnerTypes />
 
       <Voices items={[["We stopped losing enquiries in spreadsheets.", "Farhan M.", "Owner, Pune"], ["Checklists save my manager hours weekly.", "Lakshmi V.", "PG owner"], ["98% of rent now arrives on time.", "Rohan D.", "Landlord, Mumbai"]]} />
 
