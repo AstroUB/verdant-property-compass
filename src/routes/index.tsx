@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { ArrowRight, Search, CheckCircle2, Sparkles, Bell, Wallet, Wrench, Quote, Star, Clock3, ShieldCheck, Zap, Droplets } from "lucide-react";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -222,14 +222,58 @@ function TenantPortalSection() {
 }
 
 function PhoneMock({ view }: { view: TenantView }) {
+  const [renderedView, setRenderedView] = useState<TenantView>(view);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const direction = useRef(1);
+
+  useEffect(() => {
+    if (view === renderedView) return;
+    const panel = panelRef.current;
+    const currentIndex = tenantFeatures.findIndex((feature) => feature.id === renderedView);
+    const nextIndex = tenantFeatures.findIndex((feature) => feature.id === view);
+    direction.current = nextIndex >= currentIndex ? 1 : -1;
+    if (!panel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setRenderedView(view);
+      return;
+    }
+    const tween = gsap.to(panel, {
+      autoAlpha: 0,
+      y: -20 * direction.current,
+      duration: 0.18,
+      ease: "power2.in",
+      onComplete: () => setRenderedView(view),
+    });
+    return () => { tween.kill(); };
+  }, [view, renderedView]);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(panel, { clearProps: "opacity,visibility,transform" });
+      return;
+    }
+    const ctx = gsap.context(() => {
+      gsap.fromTo(panel,
+        { autoAlpha: 0, y: 28 * direction.current },
+        { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out" },
+      );
+      gsap.fromTo(panel.children,
+        { y: 12 * direction.current },
+        { y: 0, duration: 0.32, delay: 0.04, stagger: 0.045, ease: "power2.out" },
+      );
+    }, panel);
+    return () => ctx.revert();
+  }, [renderedView]);
+
   return (
     <div className="relative mx-auto">
-      <div className={`absolute -inset-8 rounded-[3rem] transition-colors duration-500 ${view === "rent" ? "bg-blush" : view === "repairs" ? "bg-mint" : "bg-cream"}`} />
+      <div className={`absolute -inset-8 rounded-[3rem] transition-colors duration-500 ${renderedView === "rent" ? "bg-blush" : renderedView === "repairs" ? "bg-mint" : "bg-cream"}`} />
       <div className="relative w-72 rounded-[2.5rem] bg-ink p-3 shadow-soft sm:w-80">
         <div className="rounded-[2rem] bg-background p-5">
           <div className="mb-4 flex items-center justify-between"><p className="font-display text-sm font-semibold">Urban resident</p><span className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Flat 1204</span></div>
-          <div key={view} id={`tenant-panel-${view}`} role="tabpanel" aria-labelledby={`tenant-tab-${view}`} className="min-h-[360px]">
-            {view === "rent" && (
+          <div ref={panelRef} key={renderedView} id={`tenant-panel-${renderedView}`} role="tabpanel" aria-labelledby={`tenant-tab-${renderedView}`} className="h-[360px] overflow-hidden">
+            {renderedView === "rent" && (
               <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">Good evening, Ananya</p>
                 <div className="rounded-2xl bg-primary p-4 text-primary-foreground"><p className="text-xs opacity-80">Rent due in 5 days</p><div className="mt-1 flex items-end justify-between"><p className="font-display text-2xl font-bold">₹42,000</p><span className="rounded-full bg-primary-foreground/15 px-2.5 py-1 text-[10px]">Pay now</span></div></div>
@@ -237,7 +281,7 @@ function PhoneMock({ view }: { view: TenantView }) {
                 <div className="rounded-2xl bg-mint p-4"><p className="flex items-center gap-2 text-xs font-medium text-primary"><CheckCircle2 className="h-4 w-4" />November rent paid</p><p className="mt-2 text-[11px] text-muted-foreground">Receipt #UR-1048 · Download</p></div>
               </div>
             )}
-            {view === "repairs" && (
+            {renderedView === "repairs" && (
               <div className="space-y-3">
                 <div className="flex items-start justify-between"><div><p className="text-xs text-muted-foreground">Request #2481</p><p className="mt-1 font-display text-lg font-semibold">Leaking kitchen tap</p></div><span className="rounded-full bg-blush px-2.5 py-1 text-[10px] font-medium">In progress</span></div>
                 <div className="rounded-2xl bg-secondary p-4">
@@ -250,7 +294,7 @@ function PhoneMock({ view }: { view: TenantView }) {
                 <p className="rounded-full bg-primary py-2.5 text-center text-xs font-medium text-primary-foreground">Add an update</p>
               </div>
             )}
-            {view === "notices" && (
+            {renderedView === "notices" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between"><p className="font-display text-lg font-semibold">Building notices</p><span className="rounded-full bg-blush px-2 py-1 text-[10px] font-medium">2 new</span></div>
                 <div className="rounded-2xl bg-mint p-4"><div className="flex items-center gap-2 text-xs font-semibold text-primary"><Droplets className="h-4 w-4" />Water maintenance</div><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Saturday, 10 AM–2 PM. Please store water in advance.</p><p className="mt-3 text-[10px] font-medium">Block A · All residents</p></div>
