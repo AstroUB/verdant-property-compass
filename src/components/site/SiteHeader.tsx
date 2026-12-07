@@ -5,8 +5,8 @@ import { useLiquidGL } from "./useLiquidGL";
 
 const nav = [
   { to: "/properties", label: "Properties" },
+  { to: "/platform", label: "Platform" },
   { to: "/about", label: "About" },
-  { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
 ] as const;
 

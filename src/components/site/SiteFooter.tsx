@@ -10,7 +10,7 @@ export function SiteFooter() {
           <p className="mt-4 max-w-sm text-sm text-ink-foreground/70">Managed homes, PGs and villas across India — listed directly by owners, run by real property managers.</p>
         </div>
         {[
-          { h: "Explore", l: [["/properties", "All properties"], ["/about", "About us"], ["/faq", "FAQ"]] },
+          { h: "Explore", l: [["/properties", "All properties"], ["/about", "About us"], ["/platform", "For owners"]] },
           { h: "Company", l: [["/contact", "Contact"], ["/about", "Careers"], ["/about", "Press"]] },
         ].map((c) => (
           <div key={c.h} className="md:col-span-2">

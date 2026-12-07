@@ -3,17 +3,16 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
-import {
-  ArrowRight, Search, ShieldCheck, Wallet, Wrench, CalendarDays, Bell, FileText, Building2, Home, BedDouble, Trees,
-  Users, ClipboardList, BarChart3, Quote, KeyRound, Megaphone, LayoutGrid, Eye, TrendingUp, Clock, CheckCircle2, Sparkles,
-} from "lucide-react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ArrowRight, Search, CheckCircle2, Sparkles, Bell, Wallet, Wrench, Quote, Star } from "lucide-react";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useLiquidGL } from "@/components/site/useLiquidGL";
-import { faqs, images, properties } from "@/data/properties";
-import { SeekerExtras } from "@/components/home/SeekerExtras";
-import { OwnerExtras } from "@/components/home/OwnerExtras";
+import { SearchIllo, VisitIllo, KeyIllo, ListIllo, LeadsIllo, ManageIllo } from "@/components/site/Illustrations";
+import { DashboardMock, ListingMock, LeadsMock, RentMock, TasksMock } from "@/components/home/Mocks";
+import { EmiCalculator, Affordability } from "@/components/home/Calculators";
+import { Estimator } from "@/components/home/Estimator";
+import { SectionHead } from "@/components/home/shared";
+import { images, properties } from "@/data/properties";
 
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(z.object({ for: fallback(z.string(), "seekers").default("seekers") })),
@@ -32,86 +31,18 @@ export const Route = createFileRoute("/")({
 
 type Audience = "seekers" | "owners";
 
-/* ---------- content ---------- */
-
-const seekerStats = [["620+", "Homes to rent & buy"], ["14", "Cities"], ["9,800", "Happy tenants"], ["< 24h", "Enquiry response"]];
-const ownerStats = [["1,200+", "Owners on the platform"], ["3.4×", "More enquiries per listing"], ["11 days", "Avg. time to find a tenant"], ["98%", "Rent collected on time"]];
-
-const types = [
-  { icon: Building2, label: "Buildings", count: 48, type: "Building" },
-  { icon: Home, label: "Apartments", count: 412, type: "Apartment" },
-  { icon: BedDouble, label: "PGs & co-living", count: 126, type: "PG" },
-  { icon: Trees, label: "Villas", count: 34, type: "Villa" },
-] as const;
-
-const seekerSteps = [
-  { t: "Search verified homes", d: "Rent or buy — every listing is published by its owner and reviewed before it goes live." },
-  { t: "Enquire in a minute", d: "Tell us your move-in date. The owner's manager calls you back within a working day." },
-  { t: "Visit & apply online", d: "Book a viewing, upload documents and follow your application status." },
-  { t: "Move in, stay simple", d: "Your tenant portal handles rent, bills, issues, notices and amenity bookings." },
-];
-const ownerSteps = [
-  { t: "List your property", d: "Add photos, units, pricing and amenities in the listing editor. Rent it out or put it up for sale." },
-  { t: "Publish or schedule", d: "Go live now, schedule a launch date, or unpublish and archive any time." },
-  { t: "Convert leads", d: "Every enquiry lands in your pipeline — call, schedule viewings and convert to tenants." },
-  { t: "Manage everything", d: "Collect rent, assign maintenance, send notices and track performance in one dashboard." },
-];
-
-const portal = [
-  { icon: Wallet, t: "Rent & bills", d: "Pay rent, electricity and water in one place with full history." },
-  { icon: Wrench, t: "Maintenance", d: "Raise an issue with photos and follow it until it's fixed." },
-  { icon: CalendarDays, t: "Amenity booking", d: "Reserve the gym, hall or rooftop from a shared calendar." },
-  { icon: Bell, t: "Notices", d: "Building announcements by email, SMS and in-app." },
-  { icon: FileText, t: "My documents", d: "Keep your ID, agreement and receipts safe." },
-  { icon: ShieldCheck, t: "Secure profile", d: "Update email, phone and login whenever you need." },
-];
-
-const modules = [
-  { icon: LayoutGrid, t: "Listing editor", d: "Photos, units, pricing, featured spots, scheduled publishing and archives." },
-  { icon: Users, t: "Lead pipeline", d: "New → Contacted → Viewing → Application → Qualified → Converted, with a full timeline." },
-  { icon: Wallet, t: "Rent & billing", d: "Automatic invoices, reminders and payment history for every tenant." },
-  { icon: ClipboardList, t: "Tasks & inspections", d: "Assign inspections, meter readings and repairs with checklists." },
-  { icon: Megaphone, t: "Announcements", d: "Notify every resident of a property by email or SMS in one click." },
-  { icon: CalendarDays, t: "Amenity calendar", d: "Open or close amenities and manage advance bookings." },
-  { icon: BarChart3, t: "Analytics", d: "Property views, enquiry sources, occupancy and collections at a glance." },
-  { icon: KeyRound, t: "Tenant onboarding", d: "Convert a lead to a tenant and allocate a room in a few clicks." },
-];
-
-const seekerTestimonials = [
-  { q: "I found my flat on a Sunday and had the keys by Friday. Paying rent from the portal is the best part.", n: "Ananya R.", r: "Tenant, Bengaluru" },
-  { q: "We bought our first home here. Clear titles, real photos and no broker chasing us.", n: "Kabir & Meera", r: "Home buyers, Pune" },
-  { q: "Raising a plumbing issue took ten seconds and it was fixed the same day.", n: "Ishaan P.", r: "PG resident, Hyderabad" },
-];
-const ownerTestimonials = [
-  { q: "Leads from the website land straight in our pipeline. We stopped losing enquiries in spreadsheets.", n: "Farhan M.", r: "Owner, 3 buildings in Pune" },
-  { q: "Inspection checklists on my manager's phone saved us hours every week.", n: "Lakshmi V.", r: "PG owner, Bengaluru" },
-  { q: "Rent collection went from chasing people on WhatsApp to 98% on time.", n: "Rohan D.", r: "Landlord, Mumbai" },
-];
-
-const ownerFaqs = [
-  { q: "How much does it cost to list?", a: "Listing is free. You only pay a small monthly fee per occupied unit once you use rent collection and management tools." },
-  { q: "Can I rent out and sell on the same platform?", a: "Yes. Each listing can be marked for rent or for sale, and you can switch at any time." },
-  { q: "Can I add my property manager?", a: "Yes. Invite managers per property; they get tasks, schedules and announcements, while you keep full control." },
-  { q: "Can I schedule or pause a listing?", a: "Schedule a publish date, unpublish to pause, or archive a listing to keep its history." },
-  { q: "How do I see how my listing performs?", a: "Your dashboard shows views, enquiries by source and conversion through every stage of the lead pipeline." },
-];
-
-/* ---------- page ---------- */
-
 function Index() {
   const { for: aud } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [audience, setAud] = useState<Audience>(aud === "owners" ? "owners" : "seekers");
   useEffect(() => { setAud(aud === "owners" ? "owners" : "seekers"); }, [aud]);
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useLiquidGL(".liquid-toggle");
 
   useEffect(() => {
-    const el = bodyRef.current;
+    const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".swap", { opacity: 0, y: 24, duration: 0.7, ease: "power3.out", stagger: 0.06 });
-    }, el);
+    const ctx = gsap.context(() => { gsap.from(".swap", { opacity: 0, y: 24, duration: 0.7, ease: "power3.out", stagger: 0.06 }); }, el);
     return () => ctx.revert();
   }, [audience]);
 
@@ -121,7 +52,7 @@ function Index() {
   };
 
   return (
-    <div ref={bodyRef}>
+    <div ref={ref}>
       <section className="mx-auto max-w-6xl px-6 pt-32">
         <div className="relative z-20 flex justify-center">
           <div role="tablist" aria-label="I am" className="relative inline-flex rounded-full border border-card p-1.5 shadow-soft">
@@ -136,67 +67,12 @@ function Index() {
         </div>
         {audience === "seekers" ? <SeekerHero /> : <OwnerHero />}
       </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="swap grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border md:grid-cols-4">
-          {(audience === "seekers" ? seekerStats : ownerStats).map(([v, l]) => (
-            <div key={l} className="bg-background p-8">
-              <p className="font-display text-4xl font-bold text-primary md:text-5xl">{v}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{l}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {audience === "seekers" ? <SeekerBody /> : <OwnerBody />}
-
-      <Steps audience={audience} />
-
-      {audience === "seekers" ? <SeekerExtras /> : <OwnerExtras />}
-
-      <Testimonials items={audience === "seekers" ? seekerTestimonials : ownerTestimonials} />
-
-      <section className="mx-auto grid max-w-6xl gap-10 px-6 py-24 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <SectionHead eyebrow="FAQ" title={audience === "seekers" ? "Questions from home seekers" : "Questions from owners"} />
-          <Link to="/faq" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary">See all <ArrowRight className="h-4 w-4" /></Link>
-        </div>
-        <Accordion key={audience} type="single" collapsible className="md:col-span-8">
-          {(audience === "seekers" ? faqs : ownerFaqs).map((f, i) => (
-            <AccordionItem key={f.q} value={`f${i}`}>
-              <AccordionTrigger className="text-left font-display text-lg">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </section>
-
-      <section className="mx-4 rounded-[2.5rem] bg-mint px-6 py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">{audience === "seekers" ? "Your next home" : "For owners"}</p>
-            <h2 className="mt-4 max-w-2xl text-4xl font-bold md:text-6xl">{audience === "seekers" ? "Ready when you are." : "List free. Manage everything."}</h2>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {audience === "seekers" ? (
-              <>
-                <Link to="/properties" search={{ listing: "rent" }} className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">Homes to rent</Link>
-                <Link to="/properties" search={{ listing: "sale" }} className="rounded-full bg-card px-6 py-3 text-sm font-medium">Homes to buy</Link>
-              </>
-            ) : (
-              <>
-                <Link to="/contact" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">List your property</Link>
-                <button onClick={() => setAudience("seekers")} className="rounded-full bg-card px-6 py-3 text-sm font-medium">See how renters find you</button>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      {audience === "seekers" ? <SeekerPage /> : <OwnerPage onSwitch={() => setAudience("seekers")} />}
     </div>
   );
 }
 
-/* ---------- heroes ---------- */
+/* ---------------- Seekers ---------------- */
 
 function SeekerHero() {
   const navigate = useNavigate();
@@ -207,8 +83,8 @@ function SeekerHero() {
       <div className="md:col-span-6">
         <p className="swap text-xs font-medium uppercase tracking-[0.2em] text-primary">For renters & buyers</p>
         <h1 className="swap mt-5 text-5xl font-bold leading-[0.95] md:text-7xl">Find a home you'll love living in.</h1>
-        <p className="swap mt-6 max-w-md text-lg text-muted-foreground">Verified apartments, PGs and villas to rent or buy — listed directly by owners, with zero brokerage.</p>
-        <form onSubmit={(e) => { e.preventDefault(); navigate({ to: "/properties", search: { listing: mode, q } }); }} className="swap mt-8 rounded-3xl bg-card p-2 shadow-soft">
+        <p className="swap mt-6 max-w-md text-lg text-muted-foreground">Verified homes to rent or buy. Zero brokerage.</p>
+        <form onSubmit={(e) => { e.preventDefault(); navigate({ to: "/properties", search: { listing: mode, q } }); }} className="swap mt-8 rounded-3xl bg-card p-2 shadow-soft ring-1 ring-border">
           <div className="flex gap-1 p-1">
             {([["rent", "Rent"], ["sale", "Buy"]] as const).map(([v, l]) => (
               <button type="button" key={v} onClick={() => setMode(v)} className={`rounded-full px-4 py-1.5 text-sm font-medium ${mode === v ? "bg-secondary text-foreground" : "text-muted-foreground"}`}>{l}</button>
@@ -222,6 +98,9 @@ function SeekerHero() {
             <button className="rounded-2xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">Search</button>
           </div>
         </form>
+        <div className="swap mt-5 flex flex-wrap gap-2 text-xs">
+          {["Bengaluru", "Pune", "Mumbai", "Goa"].map((c) => <Link key={c} to="/properties" search={{ q: c }} className="rounded-full bg-secondary px-3 py-1.5 font-medium hover:bg-accent">{c}</Link>)}
+        </div>
       </div>
       <div className="relative md:col-span-6">
         <div className="swap grid grid-cols-5 gap-3">
@@ -238,218 +117,191 @@ function SeekerHero() {
   );
 }
 
-function OwnerHero() {
-  return (
-    <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-center">
-      <div className="md:col-span-6">
-        <p className="swap text-xs font-medium uppercase tracking-[0.2em] text-primary">For home owners</p>
-        <h1 className="swap mt-5 text-5xl font-bold leading-[0.95] md:text-7xl">List once. Manage everything.</h1>
-        <p className="swap mt-6 max-w-md text-lg text-muted-foreground">Find tenants or buyers, then run rent, maintenance, staff and residents from a single dashboard.</p>
-        <div className="swap mt-8 flex flex-wrap gap-3">
-          <Link to="/contact" className="rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground">List your property — free</Link>
-          <a href="#modules" className="rounded-full bg-secondary px-6 py-3.5 text-sm font-medium">Explore the platform</a>
-        </div>
-      </div>
-      <div className="relative md:col-span-6">
-        <DashboardMock />
-        <FloatChip className="-left-4 -bottom-5"><Bell className="h-4 w-4 text-primary" />New lead · Verdant Heights</FloatChip>
-      </div>
-    </div>
-  );
-}
+const typeTiles = [
+  { label: "Apartments", type: "Apartment", img: images.p1, n: 412 },
+  { label: "PGs & co-living", type: "PG", img: images.p2, n: 126 },
+  { label: "Villas", type: "Villa", img: images.p3, n: 34 },
+  { label: "Buildings", type: "Building", img: images.hero, n: 48 },
+] as const;
 
-function DashboardMock() {
-  const bars = [40, 62, 48, 75, 58, 88, 70];
-  const pipeline = [["New", 18], ["Contacted", 12], ["Viewing", 7], ["Application", 4], ["Converted", 3]] as const;
-  return (
-    <div className="swap rounded-[2rem] bg-card p-6 shadow-soft ring-1 ring-border">
-      <div className="flex items-center justify-between">
-        <p className="font-display font-semibold">Overview · December</p>
-        <span className="rounded-full bg-mint px-3 py-1 text-xs font-medium text-primary">Live</span>
-      </div>
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        {[[Eye, "Views", "4,218"], [TrendingUp, "Occupancy", "94%"], [Wallet, "Collected", "₹18.4L"]].map(([I, l, v]) => {
-          const Icon = I as typeof Eye;
-          return (
-            <div key={l as string} className="rounded-2xl bg-secondary p-4">
-              <Icon className="h-4 w-4 text-primary" />
-              <p className="mt-3 font-display text-xl font-bold">{v as string}</p>
-              <p className="text-xs text-muted-foreground">{l as string}</p>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-5 grid grid-cols-5 gap-4">
-        <div className="col-span-3 rounded-2xl bg-mint p-4">
-          <p className="text-xs text-muted-foreground">Property views</p>
-          <div className="mt-4 flex h-28 items-end gap-2">
-            {bars.map((h, i) => <div key={i} className="flex-1 rounded-t-lg bg-primary/70" style={{ height: `${h}%` }} />)}
-          </div>
-        </div>
-        <div className="col-span-2 space-y-2 rounded-2xl bg-blush p-4">
-          <p className="text-xs text-muted-foreground">Lead pipeline</p>
-          {pipeline.map(([s, n]) => (
-            <div key={s} className="flex items-center justify-between text-xs"><span>{s}</span><span className="font-semibold">{n}</span></div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FloatChip({ children, className }: { children: ReactNode; className: string }) {
-  return <div className={`swap absolute flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-medium shadow-soft ${className}`}>{children}</div>;
-}
-
-/* ---------- bodies ---------- */
-
-function SeekerBody() {
-  const featured = properties.filter((p) => p.featured);
+function SeekerPage() {
+  const [tab, setTab] = useState<"rent" | "sale">("rent");
+  const list = properties.filter((p) => p.listing === tab).slice(0, 6);
   return (
     <>
-      <section className="mx-auto max-w-6xl px-6">
-        <SectionHead eyebrow="Browse" title="Find the kind of home you need" />
-        <Reveal className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {types.map((t, i) => (
-            <Link key={t.label} to="/properties" search={{ type: t.type }} className={`rounded-3xl p-6 transition-transform hover:-translate-y-1 ${["bg-mint", "bg-blush", "bg-secondary", "bg-mint"][i]}`}>
-              <t.icon className="h-8 w-8 text-primary" />
-              <p className="mt-10 font-display text-xl font-semibold">{t.label}</p>
-              <p className="text-sm text-muted-foreground">{t.count} listings</p>
+      <section className="mx-auto max-w-6xl px-6 pt-24">
+        <Reveal className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {typeTiles.map((t) => (
+            <Link key={t.type} to="/properties" search={{ type: t.type }} className="group relative h-48 overflow-hidden rounded-3xl md:h-64">
+              <img src={t.img} alt={t.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-linear-to-t from-ink/70 to-transparent" />
+              <div className="absolute bottom-4 left-4 text-ink-foreground"><p className="font-display text-lg font-semibold">{t.label}</p><p className="text-xs opacity-80">{t.n} listings</p></div>
             </Link>
           ))}
         </Reveal>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="flex items-end justify-between gap-6">
-          <SectionHead eyebrow="Featured" title="Handpicked to rent or buy" />
-          <Link to="/properties" className="hidden shrink-0 items-center gap-2 text-sm font-medium text-primary md:flex">All properties <ArrowRight className="h-4 w-4" /></Link>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHead eyebrow="Listings" title="Popular right now" />
+          <div className="flex rounded-full bg-secondary p-1">
+            {([["rent", "To rent"], ["sale", "To buy"]] as const).map(([v, l]) => <button key={v} type="button" onClick={() => setTab(v)} className={`rounded-full px-4 py-2 text-sm font-medium ${tab === v ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{l}</button>)}
+          </div>
         </div>
-        <Reveal className="mt-10 grid gap-6 md:grid-cols-3">
-          {featured.slice(0, 6).map((p) => <PropertyCard key={p.id} p={p} />)}
-        </Reveal>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
+        <Link to="/properties" search={{ listing: tab }} className="mx-auto mt-10 flex w-fit items-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-medium">View all {tab === "rent" ? "rentals" : "homes for sale"} <ArrowRight className="h-4 w-4" /></Link>
       </section>
 
-      <section className="mx-4 rounded-[2.5rem] bg-cream px-6 py-24">
-        <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <SectionHead eyebrow="Tenant portal" title="Everything after move-in, in one place" />
-            <p className="mt-6 text-muted-foreground">Rent reminders, bill payments, issue tracking and amenity bookings — no more chat threads.</p>
-            <div className="mt-8 rounded-3xl bg-card p-6 shadow-soft">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">Rent due · December</p>
-              <p className="mt-2 font-display text-4xl font-bold text-primary">₹42,000</p>
-              <div className="mt-6 h-2 rounded-full bg-secondary"><div className="h-2 w-2/3 rounded-full bg-primary" /></div>
-              <p className="mt-3 text-sm text-muted-foreground">Due in 5 days</p>
-            </div>
-          </div>
-          <Reveal className="grid gap-4 sm:grid-cols-2 md:col-span-7">
-            {portal.map((f) => (
-              <div key={f.t} className="rounded-3xl bg-card p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-mint text-primary"><f.icon className="h-5 w-5" /></span>
-                <p className="mt-6 font-display text-lg font-semibold">{f.t}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
-              </div>
-            ))}
-          </Reveal>
+      <IlloSteps eyebrow="How it works" title="Three steps to your keys" steps={[[SearchIllo, "Search", "Filter verified homes by city, budget and type."], [VisitIllo, "Visit", "Pick a slot — the manager confirms it."], [KeyIllo, "Move in", "Sign online and get your tenant portal."]]} />
+
+      <section className="mx-4 rounded-[2.5rem] bg-mint px-6 py-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionHead eyebrow="Plan ahead" title="Know your budget" />
+          <div className="mt-10 grid gap-4 md:grid-cols-2"><EmiCalculator /><Affordability /></div>
         </div>
       </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-2">
+        <div>
+          <SectionHead eyebrow="After you move in" title="Your home, in your pocket" />
+          <ul className="mt-8 space-y-4">
+            {([[Wallet, "Pay rent & bills online"], [Wrench, "Raise and track repairs"], [Bell, "Get building notices"]] as const).map(([I, t]) => (
+              <li key={t} className="flex items-center gap-4"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-mint"><I className="h-5 w-5 text-primary" /></span><span className="font-medium">{t}</span></li>
+            ))}
+          </ul>
+        </div>
+        <PhoneMock />
+      </section>
+
+      <Voices items={[["Found my flat on Sunday, keys by Friday.", "Ananya R.", "Tenant, Bengaluru"], ["Clear titles, real photos, no broker.", "Kabir & Meera", "Buyers, Pune"], ["Plumbing fixed the same day I raised it.", "Ishaan P.", "PG resident"]]} />
+
+      <Cta title="Ready when you are." primary={{ label: "Homes to rent", to: "rent" }} secondary={{ label: "Homes to buy", to: "sale" }} />
     </>
   );
 }
 
-function OwnerBody() {
-  const stages = ["New", "Contacted", "Viewing", "Application", "Qualified", "Converted"];
+function PhoneMock() {
+  return (
+    <div className="relative mx-auto">
+      <div className="absolute -inset-8 rounded-[3rem] bg-blush" />
+      <div className="relative w-72 rounded-[2.5rem] bg-ink p-3 shadow-soft">
+        <div className="space-y-3 rounded-[2rem] bg-background p-5">
+          <p className="text-xs text-muted-foreground">Good evening, Ananya</p>
+          <div className="rounded-2xl bg-primary p-4 text-primary-foreground"><p className="text-xs opacity-80">Rent due in 5 days</p><p className="font-display text-2xl font-bold">₹42,000</p></div>
+          {([[Wallet, "Electricity bill", "₹1,840"], [Wrench, "Leaking tap", "In progress"], [Bell, "Water shutdown Sat", "Notice"]] as const).map(([I, t, v]) => (
+            <div key={t} className="flex items-center gap-3 rounded-2xl bg-secondary p-3 text-sm"><I className="h-4 w-4 text-primary" /><span className="flex-1">{t}</span><span className="text-xs text-muted-foreground">{v}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Owners ---------------- */
+
+function OwnerHero() {
+  return (
+    <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-center">
+      <div className="md:col-span-6">
+        <p className="swap text-xs font-medium uppercase tracking-[0.2em] text-primary">For home owners</p>
+        <h1 className="swap mt-5 text-5xl font-bold leading-[0.95] md:text-7xl">List once. Manage everything.</h1>
+        <p className="swap mt-6 max-w-md text-lg text-muted-foreground">Find tenants or buyers, then run your property from one dashboard.</p>
+        <div className="swap mt-8 flex flex-wrap gap-3">
+          <Link to="/contact" className="rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground">List your property — free</Link>
+          <Link to="/platform" className="rounded-full bg-secondary px-6 py-3.5 text-sm font-medium">Explore the platform</Link>
+        </div>
+        <div className="swap mt-8 flex items-center gap-3 text-sm text-muted-foreground">
+          <div className="flex -space-x-2">{["FM", "LV", "RD", "AK"].map((i, k) => <span key={i} className={`grid h-9 w-9 place-items-center rounded-full text-xs font-semibold ring-2 ring-background ${["bg-mint", "bg-blush", "bg-cream", "bg-accent"][k]}`}>{i}</span>)}</div>
+          <span><b className="text-foreground">1,200+</b> owners · <Star className="inline h-3.5 w-3.5 fill-primary text-primary" /> 4.8</span>
+        </div>
+      </div>
+      <div className="relative md:col-span-6">
+        <div className="swap"><DashboardMock /></div>
+        <FloatChip className="-left-4 -bottom-5"><Bell className="h-4 w-4 text-primary" />New lead · Verdant Heights</FloatChip>
+      </div>
+    </div>
+  );
+}
+
+const features = [
+  { eyebrow: "Listings", t: "Publish in minutes", d: "Photos, units and price — go live now or schedule a launch.", Mock: ListingMock, bg: "bg-mint" },
+  { eyebrow: "Leads", t: "Every enquiry, one pipeline", d: "Drag leads from new to converted. Nothing slips through.", Mock: LeadsMock, bg: "bg-blush" },
+  { eyebrow: "Rent", t: "Rent that collects itself", d: "Automatic invoices and reminders for rent and bills.", Mock: RentMock, bg: "bg-cream" },
+  { eyebrow: "Operations", t: "Your team, on track", d: "Inspections, readings and repairs with checklists.", Mock: TasksMock, bg: "bg-mint" },
+];
+
+function OwnerPage({ onSwitch }: { onSwitch: () => void }) {
   return (
     <>
-      <section id="modules" className="mx-auto max-w-6xl scroll-mt-28 px-6">
-        <SectionHead eyebrow="The platform" title="Every tool to run your property" />
-        <Reveal className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {modules.map((m, i) => (
-            <div key={m.t} className={`rounded-3xl p-6 ${i % 3 === 0 ? "bg-mint" : i % 3 === 1 ? "bg-cream" : "bg-blush"}`}>
-              <m.icon className="h-6 w-6 text-primary" />
-              <p className="mt-8 font-display text-lg font-semibold">{m.t}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{m.d}</p>
+      <IlloSteps eyebrow="How it works" title="From empty to full house" steps={[[ListIllo, "List", "Add your property for rent or sale."], [LeadsIllo, "Fill", "Enquiries flow into your lead pipeline."], [ManageIllo, "Manage", "Rent, repairs and residents in one place."]]} />
+
+      <section className="mx-auto max-w-6xl space-y-6 px-6 pb-24">
+        {features.map((f, i) => (
+          <Reveal key={f.t} className={`grid items-center gap-10 rounded-[2.5rem] p-6 md:grid-cols-2 md:p-12 ${f.bg}`}>
+            <div className={i % 2 ? "md:order-2" : ""}>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">{f.eyebrow}</p>
+              <h3 className="mt-4 text-3xl font-bold md:text-4xl">{f.t}</h3>
+              <p className="mt-3 max-w-sm text-muted-foreground">{f.d}</p>
+              <Link to="/platform" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary">Learn more <ArrowRight className="h-4 w-4" /></Link>
             </div>
-          ))}
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <SectionHead eyebrow="Leads" title="Never lose an enquiry again" />
-        <Reveal className="mt-10 rounded-[2rem] bg-card p-8 shadow-soft ring-1 ring-border">
-          <div className="flex flex-wrap items-center gap-2">
-            {stages.map((s, i) => (
-              <div key={s} className="flex items-center gap-2">
-                <span className={`rounded-full px-4 py-2 text-sm font-medium ${i === stages.length - 1 ? "bg-primary text-primary-foreground" : "bg-mint text-primary"}`}>{s}</span>
-                {i < stages.length - 1 && <ArrowRight className="h-4 w-4 text-muted-foreground" />}
-              </div>
-            ))}
-            <span className="ml-2 rounded-full bg-blush px-4 py-2 text-sm font-medium text-muted-foreground">Lost</span>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[["Priya S.", "Viewing scheduled · Sat 11 AM", "Website"], ["Arjun K.", "Application submitted", "Referral"], ["Neha T.", "New enquiry · 2 min ago", "Walk-in"]].map(([n, s, src]) => (
-              <div key={n} className="rounded-2xl bg-secondary p-5">
-                <div className="flex items-center justify-between"><p className="font-semibold">{n}</p><span className="text-xs text-muted-foreground">{src}</span></div>
-                <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Clock className="h-3.5 w-3.5" />{s}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="mx-4 rounded-[2.5rem] bg-cream px-6 py-24">
-        <div className="mx-auto max-w-6xl">
-          <SectionHead eyebrow="Your team" title="Built for owners, admins and managers" />
-          <Reveal className="mt-10 grid gap-4 md:grid-cols-3">
-            {[
-              { icon: Home, t: "Owners", d: "List for rent or sale, see performance and collections across every property.", p: ["Rent or sale listings", "Revenue overview", "Invite your team"] },
-              { icon: BarChart3, t: "Property admins", d: "Publish, schedule or archive listings and work every lead to conversion.", p: ["Listing editor", "Lead pipeline", "View analytics"] },
-              { icon: ClipboardList, t: "Property managers", d: "Inspections, meter readings and repairs with checklists, plus the amenity calendar.", p: ["Task checklists", "Schedules", "Announcements"] },
-            ].map((r) => (
-              <div key={r.t} className="rounded-3xl bg-card p-8">
-                <r.icon className="h-7 w-7 text-primary" />
-                <p className="mt-10 font-display text-2xl font-semibold">{r.t}</p>
-                <p className="mt-3 text-sm text-muted-foreground">{r.d}</p>
-                <ul className="mt-6 space-y-2 border-t pt-6 text-sm">
-                  {r.p.map((x) => <li key={x} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{x}</li>)}
-                </ul>
-              </div>
-            ))}
+            <f.Mock />
           </Reveal>
+        ))}
+      </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 md:grid-cols-2">
+        <div>
+          <SectionHead eyebrow="Estimate" title="What could your property earn?" />
+          <img src={images.p4} alt="Rooftop amenity deck" loading="lazy" className="mt-8 h-56 w-full rounded-3xl object-cover" />
+        </div>
+        <Estimator />
+      </section>
+
+      <Voices items={[["We stopped losing enquiries in spreadsheets.", "Farhan M.", "Owner, Pune"], ["Checklists save my manager hours weekly.", "Lakshmi V.", "PG owner"], ["98% of rent now arrives on time.", "Rohan D.", "Landlord, Mumbai"]]} />
+
+      <section className="mx-4 mt-24 rounded-[2.5rem] bg-mint px-6 py-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+          <h2 className="max-w-2xl text-4xl font-bold md:text-6xl">List free. Manage everything.</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/platform" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">See plans</Link>
+            <button type="button" onClick={onSwitch} className="rounded-full bg-card px-6 py-3 text-sm font-medium">See what renters see</button>
+          </div>
         </div>
       </section>
     </>
   );
 }
 
-function Steps({ audience }: { audience: Audience }) {
-  const steps = audience === "seekers" ? seekerSteps : ownerSteps;
+/* ---------------- shared ---------------- */
+
+type Illo = (p: { className?: string }) => ReactNode;
+
+function IlloSteps({ eyebrow, title, steps }: { eyebrow: string; title: string; steps: [Illo, string, string][] }) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHead eyebrow="How it works" title={audience === "seekers" ? "From search to keys in four steps" : "From listing to full house in four steps"} />
-      <div className="swap mt-12 grid gap-px overflow-hidden rounded-3xl bg-border md:grid-cols-4">
-        {steps.map((s, i) => (
-          <div key={s.t} className="bg-background p-8">
-            <p className="font-display text-sm font-semibold text-primary">0{i + 1}</p>
-            <p className="mt-14 font-display text-xl font-semibold">{s.t}</p>
-            <p className="mt-3 text-sm text-muted-foreground">{s.d}</p>
+      <SectionHead eyebrow={eyebrow} title={title} />
+      <Reveal className="mt-10 grid gap-4 md:grid-cols-3">
+        {steps.map(([I, t, d], i) => (
+          <div key={t} className="rounded-3xl bg-card p-6 ring-1 ring-border">
+            <I className="w-full" />
+            <p className="mt-6 flex items-center gap-3 font-display text-xl font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs text-primary-foreground">{i + 1}</span>{t}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{d}</p>
           </div>
         ))}
-      </div>
+      </Reveal>
     </section>
   );
 }
 
-function Testimonials({ items }: { items: { q: string; n: string; r: string }[] }) {
+function Voices({ items }: { items: [string, string, string][] }) {
   return (
     <section className="mx-auto max-w-6xl px-6">
-      <SectionHead eyebrow="Voices" title="What people say" />
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {items.map((t, i) => (
-          <figure key={t.n} className={`swap flex flex-col rounded-3xl p-8 ${["bg-mint", "bg-cream", "bg-blush"][i]}`}>
+      <div className="grid gap-4 md:grid-cols-3">
+        {items.map(([q, n, r], i) => (
+          <figure key={n} className={`swap rounded-3xl p-8 ${["bg-mint", "bg-cream", "bg-blush"][i]}`}>
             <Quote className="h-6 w-6 text-primary" />
-            <blockquote className="mt-6 flex-1 font-display text-lg leading-snug">{t.q}</blockquote>
-            <figcaption className="mt-8 text-sm"><span className="font-semibold">{t.n}</span><br /><span className="text-muted-foreground">{t.r}</span></figcaption>
+            <blockquote className="mt-6 font-display text-xl leading-snug">{q}</blockquote>
+            <figcaption className="mt-6 text-sm"><b>{n}</b> · <span className="text-muted-foreground">{r}</span></figcaption>
           </figure>
         ))}
       </div>
@@ -457,11 +309,21 @@ function Testimonials({ items }: { items: { q: string; n: string; r: string }[] 
   );
 }
 
-function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
+function Cta({ title, primary, secondary }: { title: string; primary: { label: string; to: string }; secondary: { label: string; to: string } }) {
   return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">{eyebrow}</p>
-      <h2 className="mt-4 max-w-2xl text-4xl font-bold leading-[1] md:text-5xl">{title}</h2>
-    </div>
+    <section className="mx-4 mt-24 rounded-[2.5rem] bg-mint px-6 py-20">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+        <h2 className="max-w-2xl text-4xl font-bold md:text-6xl">{title}</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/properties" search={{ listing: primary.to }} className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">{primary.label}</Link>
+          <Link to="/properties" search={{ listing: secondary.to }} className="rounded-full bg-card px-6 py-3 text-sm font-medium">{secondary.label}</Link>
+        </div>
+      </div>
+    </section>
   );
 }
+
+function FloatChip({ children, className }: { children: ReactNode; className: string }) {
+  return <div className={`swap absolute flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-medium shadow-soft ${className}`}>{children}</div>;
+}
+

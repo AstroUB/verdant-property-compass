@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
 import { Route as PropertiesIdIndexRouteImport } from './routes/properties.$id.index'
 import { Route as PropertiesIdInquireRouteImport } from './routes/properties.$id.inquire'
@@ -32,9 +32,9 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FaqRoute = FaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PropertiesIndexRoute = PropertiesIndexRouteImport.update({
@@ -57,7 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/faq': typeof FaqRoute
+  '/platform': typeof PlatformRoute
   '/properties/': typeof PropertiesIndexRoute
   '/properties/$id/inquire': typeof PropertiesIdInquireRoute
   '/properties/$id/': typeof PropertiesIdIndexRoute
@@ -66,7 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/faq': typeof FaqRoute
+  '/platform': typeof PlatformRoute
   '/properties': typeof PropertiesIndexRoute
   '/properties/$id/inquire': typeof PropertiesIdInquireRoute
   '/properties/$id': typeof PropertiesIdIndexRoute
@@ -76,7 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/faq': typeof FaqRoute
+  '/platform': typeof PlatformRoute
   '/properties/': typeof PropertiesIndexRoute
   '/properties/$id/inquire': typeof PropertiesIdInquireRoute
   '/properties/$id/': typeof PropertiesIdIndexRoute
@@ -87,7 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/faq'
+    | '/platform'
     | '/properties/'
     | '/properties/$id/inquire'
     | '/properties/$id/'
@@ -96,7 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/faq'
+    | '/platform'
     | '/properties'
     | '/properties/$id/inquire'
     | '/properties/$id'
@@ -105,7 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/contact'
-    | '/faq'
+    | '/platform'
     | '/properties/'
     | '/properties/$id/inquire'
     | '/properties/$id/'
@@ -115,7 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
-  FaqRoute: typeof FaqRoute
+  PlatformRoute: typeof PlatformRoute
   PropertiesIndexRoute: typeof PropertiesIndexRoute
   PropertiesIdInquireRoute: typeof PropertiesIdInquireRoute
   PropertiesIdIndexRoute: typeof PropertiesIdIndexRoute
@@ -144,11 +144,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/faq': {
-      id: '/faq'
-      path: '/faq'
-      fullPath: '/faq'
-      preLoaderRoute: typeof FaqRouteImport
+    '/platform': {
+      id: '/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/properties/': {
@@ -179,7 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
-  FaqRoute: FaqRoute,
+  PlatformRoute: PlatformRoute,
   PropertiesIndexRoute: PropertiesIndexRoute,
   PropertiesIdInquireRoute: PropertiesIdInquireRoute,
   PropertiesIdIndexRoute: PropertiesIdIndexRoute,
