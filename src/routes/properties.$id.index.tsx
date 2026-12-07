@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -300,9 +301,10 @@ function SubNav() {
     const s = document.getElementById(id);
     if (!s) return;
     e.preventDefault();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 170, behavior: reduce ? "auto" : "smooth" });
-    history.replaceState(null, "", `#${id}`);
+    gsap.registerPlugin(ScrollToPlugin);
+    // GSAP drives the glide so it stays smooth even where the browser's native smooth scrolling is off.
+    gsap.to(window, { duration: 0.9, ease: "power3.inOut", scrollTo: { y: s, offsetY: 170, autoKill: true } });
+    // No hash update: the router reacts to hash changes by jumping straight to the section.
   };
   return (
     <div
@@ -341,7 +343,7 @@ function ShareDialog({ open, onOpenChange, name }: { open: boolean; onOpenChange
   const canNative = typeof navigator !== "undefined" && "share" in navigator;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl sm:max-w-md">
+      <DialogContent className="w-[calc(100%-2rem)] overflow-hidden rounded-3xl sm:max-w-md [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle>Share this property</DialogTitle>
           <DialogDescription>Send {name} to friends or family.</DialogDescription>
@@ -353,9 +355,9 @@ function ShareDialog({ open, onOpenChange, name }: { open: boolean; onOpenChange
           </button>
         </div>
         <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Share to</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <div className="flex flex-wrap gap-2">
           {apps.map(([l, href]) => (
-            <a key={l} href={href} target="_blank" rel="noopener noreferrer" className="rounded-2xl bg-mint px-2 py-3 text-center text-xs font-medium transition-transform hover:-translate-y-0.5">{l}</a>
+            <a key={l} href={href} target="_blank" rel="noopener noreferrer" className="rounded-full bg-mint px-4 py-2 text-center text-xs font-medium transition-transform hover:-translate-y-0.5">{l}</a>
           ))}
         </div>
         {canNative && (
