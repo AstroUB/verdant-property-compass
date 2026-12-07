@@ -1,8 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   BedDouble, Bath, Maximize, MapPin, Eye, Building2, CalendarDays, Star, Heart, Share2, Sofa, Compass, Layers, Hammer,
-  Train, HeartPulse, GraduationCap, ShoppingBag, Briefcase, ShieldCheck, MessageSquare, Phone, Images, Clock,
+  Train, HeartPulse, GraduationCap, ShoppingBag, Briefcase, ShieldCheck, MessageSquare, Phone, Images, Clock, Copy, Check,
 } from "lucide-react";
 import { formatPrice, getProperty, properties, type Property } from "@/data/properties";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -53,6 +56,24 @@ function Detail() {
   const [saved, setSaved] = useState(false);
   const similar = properties.filter((x) => x.id !== p.id && (x.type === p.type || x.city === p.city)).slice(0, 3);
   const g = [...p.gallery, ...p.gallery].slice(0, 5);
+  const saveRef = useRef<HTMLButtonElement>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [hoverNear, setHoverNear] = useState<number | null>(null);
+  const toggleSave = () => {
+    const next = !saved;
+    setSaved(next);
+    if (saveRef.current) gsap.fromTo(saveRef.current, { scale: 0.85 }, { scale: 1, duration: 0.35, ease: "back.out(3)" });
+    toast.success(next ? "Property added to your favourites" : "Removed from your favourites", { duration: 2000 });
+  };
+  // Spread nearby places around the property pin so each one has a spot on the map.
+  const nearPins = p.nearby.map((n, i) => {
+    const a = (i / Math.max(p.nearby.length, 1)) * Math.PI * 2 + 0.6;
+    const d = 14 + (i % 2) * 6;
+    return { id: `near-${i}`, x: Math.min(90, Math.max(10, p.pos.x + Math.cos(a) * d)), y: Math.min(90, Math.max(14, p.pos.y + Math.sin(a) * d)), label: n.name.split(" ").slice(0, 2).join(" ") };
+  });
+  const focus = hoverNear !== null ? nearPins[hoverNear] : undefined;
+  const fx = focus?.x ?? p.pos.x;
+  const fy = focus?.y ?? p.pos.y;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
@@ -74,8 +95,8 @@ function Detail() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium"><Share2 className="h-4 w-4" />Share</button>
-          <button type="button" onClick={() => setSaved(!saved)} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium"><Heart className={`h-4 w-4 ${saved ? "fill-primary text-primary" : ""}`} />{saved ? "Saved" : "Save"}</button>
+          <button type="button" onClick={() => setShareOpen(true)} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-mint"><Share2 className="h-4 w-4" />Share</button>
+          <button ref={saveRef} type="button" onClick={toggleSave} className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-medium"><Heart className={`h-4 w-4 ${saved ? "fill-primary text-primary" : ""}`} />{saved ? "Saved" : "Save"}</button>
         </div>
       </div>
 
@@ -87,14 +108,12 @@ function Detail() {
         <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-soft"><Images className="h-4 w-4" />{p.gallery.length} photos</span>
       </section>
 
-      {/* Sub nav */}
-      <div className="sticky top-24 z-30 mt-6 flex gap-1 overflow-x-auto rounded-2xl bg-card/90 p-1.5 ring-1 ring-border backdrop-blur">
-        {tabs.map(([id, l]) => <a key={id} href={`#${id}`} className="shrink-0 rounded-xl px-4 py-2 text-sm font-medium hover:bg-secondary">{l}</a>)}
-      </div>
+      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} name={p.name} />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="min-w-0 space-y-14">
-          <section id="overview" className="scroll-mt-44">
+          <SubNav />
+          <section id="overview" className="-mt-6 scroll-mt-44">
             <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border sm:grid-cols-4">
               {([[BedDouble, `${p.beds}`, "Bedrooms"], [Bath, `${p.baths}`, "Bathrooms"], [Maximize, `${p.area} ft²`, "Carpet area"], [Building2, `${p.available}/${p.units}`, "Units free"], [Sofa, p.furnishing, "Furnishing"], [Layers, p.floor, "Floor"], [Compass, p.facing, "Facing"], [Hammer, `${p.builtYear}`, "Built"]] as const).map(([I, v, l]) => (
                 <div key={l} className="bg-card p-5"><I className="h-5 w-5 text-primary" /><p className="mt-3 font-display text-lg font-semibold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>
@@ -115,15 +134,16 @@ function Detail() {
             <div className="mt-4 overflow-hidden rounded-3xl ring-1 ring-border">
               <table className="w-full text-sm">
                 <thead className="bg-secondary text-left text-xs uppercase tracking-wider text-muted-foreground">
-                  <tr><th className="p-4">Type</th><th className="p-4">Area</th><th className="p-4">Price</th><th className="hidden p-4 sm:table-cell">Available</th></tr>
+                  <tr><th className="p-4">Type</th><th className="p-4">Area</th><th className="hidden p-4 md:table-cell">Per ft²</th><th className="p-4">Price</th><th className="p-4 text-right">Available</th></tr>
                 </thead>
                 <tbody>
                   {p.unitTypes.map((u) => (
                     <tr key={u.name} className="border-t bg-card">
                       <td className="p-4 font-medium">{u.name}</td>
                       <td className="p-4 text-muted-foreground">{u.area} ft²</td>
+                      <td className="hidden p-4 text-muted-foreground md:table-cell">{inr(Math.round(u.price / u.area))}</td>
                       <td className="p-4 font-semibold text-primary">{p.listing === "sale" ? `₹${(u.price / 10000000).toFixed(2)} Cr` : inr(u.price)}</td>
-                      <td className="hidden p-4 sm:table-cell"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${u.available ? "bg-mint text-primary" : "bg-secondary text-muted-foreground"}`}>{u.available ? `${u.available} left` : "Full"}</span></td>
+                      <td className="p-4 text-right"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${u.available ? "bg-mint text-primary" : "bg-secondary text-muted-foreground"}`}>{u.available ? `${u.available} left` : "Full"}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -146,11 +166,16 @@ function Detail() {
           <section id="location" className="scroll-mt-44">
             <h2 className="text-2xl font-bold">Location</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-5">
-              <div className="h-72 overflow-hidden rounded-3xl md:col-span-3"><MapIllo className="h-full w-full" active={p.id} pins={[{ id: p.id, x: p.pos.x, y: p.pos.y, label: p.locality }]} /></div>
-              <ul className="space-y-2 md:col-span-2">
-                {p.nearby.map((n) => {
+              <div className="relative h-72 overflow-hidden rounded-3xl md:col-span-3">
+                <div className="h-full w-full transition-transform duration-700 ease-out" style={{ transformOrigin: `${fx}% ${fy}%`, transform: focus ? "scale(1.35)" : "scale(1.1)" }}>
+                  <MapIllo className="h-full w-full" active={focus?.id ?? p.id} pins={[{ id: p.id, x: p.pos.x, y: p.pos.y, label: p.locality }, ...(focus ? [focus] : [])]} />
+                </div>
+                <span className="absolute bottom-3 left-3 rounded-full bg-card px-3 py-1.5 text-xs font-medium shadow-soft">{focus && hoverNear !== null ? `${p.nearby[hoverNear]?.name} · ${p.nearby[hoverNear]?.distance}` : p.name}</span>
+              </div>
+              <ul className="space-y-2 md:col-span-2" onMouseLeave={() => setHoverNear(null)}>
+                {p.nearby.map((n, i) => {
                   const I = nearIcon[n.kind] ?? MapPin;
-                  return <li key={n.name} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-border"><span className="grid h-9 w-9 place-items-center rounded-xl bg-cream"><I className="h-4 w-4 text-primary" /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{n.name}</p><p className="text-xs text-muted-foreground">{n.kind}</p></div><span className="text-sm font-semibold">{n.distance}</span></li>;
+                  return <li key={n.name} tabIndex={0} onMouseEnter={() => setHoverNear(i)} onFocus={() => setHoverNear(i)} onBlur={() => setHoverNear(null)} onClick={() => setHoverNear(hoverNear === i ? null : i)} className={`flex cursor-pointer items-center gap-3 rounded-2xl p-3 ring-1 outline-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft ${hoverNear === i ? "bg-mint ring-primary/40" : "bg-card ring-border"}`}><span className="grid h-9 w-9 place-items-center rounded-xl bg-cream"><I className="h-4 w-4 text-primary" /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{n.name}</p><p className="text-xs text-muted-foreground">{n.kind}</p></div><span className="text-sm font-semibold">{n.distance}</span></li>;
                 })}
               </ul>
             </div>
@@ -220,8 +245,8 @@ function Sidebar({ p }: { p: Property }) {
   const [day, setDay] = useState(days[5]);
   const [unit, setUnit] = useState(p.unitTypes[0]?.name ?? "");
   return (
-    <aside>
-      <div className="sticky top-44 space-y-4">
+    <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div data-testid="property-sidebar" className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:pr-1 [scrollbar-width:thin]">
         <div className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border">
           <p className="text-sm text-muted-foreground">{p.listing === "sale" ? "Price" : "Starting from"}</p>
           <p className="font-display text-4xl font-bold text-primary">{formatPrice(p)}</p>
@@ -249,5 +274,94 @@ function Sidebar({ p }: { p: Property }) {
         </div>
       </div>
     </aside>
+  );
+}
+
+function SubNav() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  const [active, setActive] = useState<string>("overview");
+  useEffect(() => {
+    const onScroll = () => {
+      const el = ref.current;
+      if (el) setStuck(window.scrollY > 12 && el.getBoundingClientRect().top <= 97);
+      let cur = "overview";
+      for (const [id] of tabs) {
+        const s = document.getElementById(id);
+        if (s && s.getBoundingClientRect().top <= 200) cur = id;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const go = (e: React.MouseEvent, id: string) => {
+    const s = document.getElementById(id);
+    if (!s) return;
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 170, behavior: reduce ? "auto" : "smooth" });
+    history.replaceState(null, "", `#${id}`);
+  };
+  return (
+    <div
+      ref={ref}
+      data-testid="property-subnav"
+      data-stuck={stuck}
+      className={`sticky top-24 z-30 flex gap-1 overflow-x-auto rounded-2xl border bg-card p-1.5 transition-all duration-500 ease-out ${stuck ? "-translate-y-[3px] border-border shadow-[0_12px_32px_-10px_oklch(0.17_0.01_160/0.28),0_2px_8px_-2px_oklch(0.17_0.01_160/0.12)]" : "translate-y-0 border-transparent bg-secondary shadow-none"}`}
+    >
+      {tabs.map(([id, l]) => (
+        <a key={id} href={`#${id}`} onClick={(e) => go(e, id)} className={`shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition-colors ${active === id ? "bg-primary text-primary-foreground" : "hover:bg-mint"}`}>{l}</a>
+      ))}
+    </div>
+  );
+}
+
+function ShareDialog({ open, onOpenChange, name }: { open: boolean; onOpenChange: (o: boolean) => void; name: string }) {
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (open) { setUrl(window.location.href.split("#")[0] ?? ""); setCopied(false); }
+  }, [open]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
+    setCopied(true);
+    toast.success("Link copied", { duration: 2000 });
+  };
+  const text = encodeURIComponent(`Check out ${name} on Urban Real Estate`);
+  const u = encodeURIComponent(url);
+  const apps = [
+    ["WhatsApp", `https://wa.me/?text=${text}%20${u}`],
+    ["X", `https://twitter.com/intent/tweet?text=${text}&url=${u}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ["Email", `mailto:?subject=${text}&body=${u}`],
+  ] as const;
+  const canNative = typeof navigator !== "undefined" && "share" in navigator;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="rounded-3xl sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Share this property</DialogTitle>
+          <DialogDescription>Send {name} to friends or family.</DialogDescription>
+        </DialogHeader>
+        <div className="flex items-center gap-2 rounded-2xl bg-secondary p-1.5 pl-4">
+          <span className="min-w-0 flex-1 truncate text-sm" title={url}>{url}</span>
+          <button type="button" onClick={copy} className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-medium text-primary-foreground">
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? "Copied" : "Copy link"}
+          </button>
+        </div>
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Share to</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {apps.map(([l, href]) => (
+            <a key={l} href={href} target="_blank" rel="noopener noreferrer" className="rounded-2xl bg-mint px-2 py-3 text-center text-xs font-medium transition-transform hover:-translate-y-0.5">{l}</a>
+          ))}
+        </div>
+        {canNative && (
+          <button type="button" onClick={() => navigator.share({ title: name, url }).catch(() => {})} className="rounded-full bg-secondary px-4 py-2.5 text-sm font-medium hover:bg-mint">More apps…</button>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
