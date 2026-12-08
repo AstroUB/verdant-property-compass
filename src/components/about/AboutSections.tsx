@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck, Eye, HeartHandshake, Leaf, MapPin, ArrowRight, Search, Wrench, CreditCard, Clock, Phone, Mail, Linkedin, Building2, Users, Quote } from "lucide-react";
-import { Reveal } from "@/components/site/Reveal";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { images } from "@/data/properties";
 
@@ -124,7 +123,7 @@ export function AboutSections() {
 
       <section className="mx-auto max-w-6xl px-6 py-24">
         <h2 className="text-4xl font-bold md:text-5xl">What we stand for</h2>
-        <Reveal className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           {values.map((v) => (
             <div key={v.t} className={`group rounded-3xl bg-card p-6 ring-1 ring-border hover:ring-primary/40 ${press}`}>
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><v.icon className="h-6 w-6" /></span>
@@ -132,16 +131,16 @@ export function AboutSections() {
               <p className="mt-2 text-sm text-muted-foreground">{v.d}</p>
             </div>
           ))}
-        </Reveal>
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <h2 className="text-4xl font-bold md:text-5xl">One platform, three journeys</h2>
-        <Reveal className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           {([[SeekerMock, "Home seekers", "Search, visit and move in — or buy — with no brokerage."], [OwnerMock, "Owners & admins", "List, fill and run properties with real data."], [ResidentMock, "Residents", "Rent, repairs and bookings from one portal."]] as const).map(([M, t, d]) => (
             <div key={t} className={`group rounded-3xl bg-card p-5 ring-1 ring-border hover:ring-primary/40 ${press}`}><M /><p className="mt-6 font-display text-xl font-semibold">{t}</p><p className="mt-2 text-sm text-muted-foreground">{d}</p></div>
           ))}
-        </Reveal>
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-24">
@@ -149,7 +148,7 @@ export function AboutSections() {
           <h2 className="text-4xl font-bold md:text-5xl">The team</h2>
           <Link to="/contact" className="flex items-center gap-2 text-sm font-medium text-primary">We're hiring <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <Reveal className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           {team.map((m, i) => (
             <button key={m.n} type="button" onClick={() => setMember(m)} className={`group cursor-pointer rounded-3xl bg-card p-5 text-left ring-1 ring-border hover:ring-primary/40 ${press}`}>
               <div className={`grid aspect-square place-items-center rounded-2xl font-display text-4xl font-bold text-primary transition group-hover:scale-[1.02] ${["bg-mint", "bg-blush", "bg-cream"][i % 3]}`}>{initials(m.n)}</div>
@@ -158,7 +157,7 @@ export function AboutSections() {
               <p className="mt-3 flex items-center gap-1 text-xs font-medium text-primary opacity-70 transition group-hover:opacity-100">View profile <ArrowRight className="h-3 w-3" /></p>
             </button>
           ))}
-        </Reveal>
+        </div>
       </section>
 
       <Dialog open={!!member} onOpenChange={(o) => !o && setMember(null)}>
