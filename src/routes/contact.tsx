@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Mail, Phone, MapPin, CheckCircle2, Home, Building2, Handshake, Newspaper, Clock, MessageCircle, ArrowRight } from "lucide-react";
 import { MapIllo } from "@/components/site/Illustrations";
 
@@ -26,7 +27,7 @@ const topics = [
 
 const offices = [
   { id: "blr", c: "Bengaluru", a: "12 Residency Road, 560025", ph: "+91 80 4000 1234", x: 30, y: 40 },
-  { id: "pune", c: "Pune", a: "Lane 6, Koregaon Park, 411001", ph: "+91 20 4000 1234", x: 60, y: 25 },
+  { id: "pune", c: "Pune", a: "Lane 6, Koregaon Park, 411001", ph: "+91 20 4000 1234", x: 60, y: 30 },
   { id: "mum", c: "Mumbai", a: "Hiranandani, Powai, 400076", ph: "+91 22 4000 1234", x: 20, y: 72 },
   { id: "hyd", c: "Hyderabad", a: "Financial District, 500032", ph: "+91 40 4000 1234", x: 75, y: 60 },
 ];
@@ -68,7 +69,7 @@ function Contact() {
               <button type="button" onClick={() => setSent(false)} className="mt-6 rounded-full bg-card px-5 py-2.5 text-sm font-medium">Send another</button>
             </div>
           ) : (
-            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={(e) => { e.preventDefault(); setSent(true); toast.success("Message sent", { description: "Our person will contact you soon." }); }} className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2"><p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">{t.t}</p><h2 className="mt-2 text-3xl font-bold">Send us a message</h2></div>
               <label className="space-y-2 text-sm font-medium">Full name<input required className={field} /></label>
               <label className="space-y-2 text-sm font-medium">Phone<input type="tel" className={field} /></label>
@@ -86,7 +87,7 @@ function Contact() {
                 </>
               )}
               <label className="space-y-2 text-sm font-medium sm:col-span-2">Message<textarea required rows={5} className={field} /></label>
-              <button className="rounded-full bg-primary px-6 py-4 text-sm font-medium text-primary-foreground sm:col-span-2">Send message</button>
+              <button className="rounded-full bg-primary px-6 py-4 text-sm font-medium text-primary-foreground transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 sm:col-span-2">Send message</button>
             </form>
           )}
         </div>
@@ -112,28 +113,30 @@ function Contact() {
       <section className="mx-auto max-w-6xl px-6 py-24">
         <h2 className="text-4xl font-bold md:text-5xl">Visit an office</h2>
         <div className="mt-10 grid gap-4 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-5">
+          <div className="flex flex-col gap-3 lg:col-span-5">
             {offices.map((x) => (
-              <button key={x.id} type="button" onClick={() => setOffice(x.id)} className={`flex w-full items-center gap-4 rounded-3xl p-5 text-left transition-colors ${office === x.id ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-border"}`}>
+              <button key={x.id} type="button" onClick={() => setOffice(x.id)} className={`flex w-full flex-1 cursor-pointer items-center gap-4 rounded-3xl p-5 text-left transition-colors ${office === x.id ? "bg-primary text-primary-foreground" : "bg-card ring-1 ring-border"}`}>
                 <MapPin className="h-5 w-5 shrink-0" />
                 <div className="min-w-0 flex-1"><p className="font-display text-lg font-semibold">{x.c}</p><p className={`truncate text-sm ${office === x.id ? "opacity-80" : "text-muted-foreground"}`}>{x.a}</p></div>
                 <span className="hidden text-sm sm:block">{x.ph}</span>
               </button>
             ))}
           </div>
-          <div className="relative h-80 overflow-hidden rounded-[2rem] lg:col-span-7 lg:h-auto">
-            <MapIllo className="h-full w-full" active={office} pins={offices.map((x) => ({ id: x.id, x: x.x, y: x.y, label: x.c }))} />
-            <div className="absolute bottom-4 left-4 rounded-2xl bg-card p-4 shadow-soft"><p className="font-semibold">{o.c}</p><p className="text-xs text-muted-foreground">{o.a}</p></div>
+          <div className="relative h-80 overflow-hidden rounded-[2rem] bg-card ring-1 ring-border lg:col-span-7 lg:h-full lg:min-h-[420px]">
+            <MapIllo className="absolute inset-0 h-full w-full" active={office} pins={offices.map((x) => ({ id: x.id, x: x.x, y: x.y, label: x.c }))} />
+            <div className="absolute bottom-4 right-4 rounded-2xl bg-card p-4 shadow-soft"><p className="font-semibold">{o.c}</p><p className="text-xs text-muted-foreground">{o.a}</p></div>
           </div>
         </div>
       </section>
 
-      <section className="mx-4 rounded-[2.5rem] bg-cream px-6 py-16">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 md:flex-row md:items-center">
-          <h2 className="text-3xl font-bold md:text-4xl">Prefer to look around first?</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/properties" className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">Browse homes <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/platform" className="rounded-full bg-card px-6 py-3 text-sm font-medium">Owner platform</Link>
+      <section className="mx-auto max-w-6xl px-6 pb-24 pt-8">
+        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Not ready?</p>
+          <h2 className="mt-4 text-4xl font-bold md:text-6xl">Prefer to look around first?</h2>
+          <p className="mt-4 text-muted-foreground">Browse verified homes or explore the owner platform — no sign-up needed.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/properties" className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--primary)_55%,transparent)] active:scale-95">Browse homes <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/platform" className="rounded-full bg-card px-6 py-3 text-sm font-medium ring-1 ring-border transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--primary)_55%,transparent)] active:scale-95">Owner platform</Link>
           </div>
         </div>
       </section>
