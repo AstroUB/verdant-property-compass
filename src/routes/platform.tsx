@@ -28,16 +28,15 @@ const modules = [
 ];
 
 const roles = [
-  { icon: Home, name: "Owner", description: "See the whole portfolio, track revenue and decide who gets access.", permissions: ["Performance", "Revenue", "Team access"], status: "Full portfolio access", metric: "12 properties", number: "01" },
-  { icon: BarChart3, name: "Property admin", description: "Run day-to-day operations without seeing sensitive owner finances.", permissions: ["Listings", "Lead pipeline", "Analytics"], status: "Operations workspace", metric: "38 open leads", number: "02" },
-  { icon: ClipboardList, name: "Manager", description: "Keep inspections, repairs and shared spaces moving on the ground.", permissions: ["Tasks", "Inspections", "Amenities"], status: "On-ground coordination", metric: "5 tasks today", number: "03" },
-  { icon: Users, name: "Tenant", description: "Handle everyday resident needs from one simple self-service portal.", permissions: ["Rent & bills", "Requests", "Bookings"], status: "Resident self-service", metric: "Receipt ready", number: "04" },
+  { icon: Home, name: "Owner & admin", description: "One seat for the person who owns the portfolio and runs it day to day — revenue, listings, leads and the people you let in.", permissions: ["Revenue & reports", "Listings & leads", "Team access"], status: "Full portfolio control", metric: "12 properties", number: "01" },
+  { icon: ClipboardList, name: "Manager", description: "Keep inspections, repairs and shared spaces moving on the ground.", permissions: ["Tasks", "Inspections", "Amenities"], status: "On-ground coordination", metric: "5 tasks today", number: "02" },
+  { icon: Users, name: "Tenant", description: "Handle everyday resident needs from one simple self-service portal.", permissions: ["Rent & bills", "Requests", "Bookings"], status: "Resident self-service", metric: "Receipt ready", number: "03" },
 ];
 
 const plans = [
   { n: "Starter", p: "Free", d: "One home or flat.", f: ["1 listing", "Lead inbox", "View stats"], hi: false },
   { n: "Growth", p: "₹499", unit: "/unit/mo", d: "Landlords with a few properties.", f: ["Unlimited listings", "Lead pipeline", "Rent collection", "Tenant portal", "Maintenance"], hi: true },
-  { n: "Portfolio", p: "Custom", d: "Buildings, PGs and teams.", f: ["Everything in Growth", "Managers & admins", "Tasks & inspections", "SMS announcements"], hi: false },
+  { n: "Portfolio", p: "Custom", d: "Buildings, PGs and teams.", f: ["Everything in Growth", "Managers & staff", "Tasks & inspections", "SMS announcements"], hi: false },
 ];
 
 const buttonMotion = "cursor-pointer select-none transition-[translate,box-shadow,background-color,color] duration-300 hover:-translate-y-1 hover:shadow-soft active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -90,7 +89,7 @@ function Platform() {
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Platform</p>
           <h1 className="mt-4 text-5xl font-bold leading-[0.95] md:text-7xl">Run every property from one place.</h1>
-          <p className="mt-6 text-lg text-muted-foreground">Built for owners, property admins and managers — with a portal your tenants will actually use.</p>
+          <p className="mt-6 text-lg text-muted-foreground">Built for owners, managers and tenants — one dashboard that covers the whole portfolio.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/contact" onClick={(event) => animatePress(event.currentTarget)} className={`${buttonMotion} group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground hover:bg-primary/90`}>
               Start free<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -141,7 +140,7 @@ function Platform() {
             </div>
             <p className="max-w-md text-sm leading-6 text-muted-foreground">Everyone gets a focused workspace and the right permissions, while every update stays connected to the same property.</p>
           </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {roles.map((role) => (
               <article key={role.name} className="group relative overflow-hidden rounded-[2rem] bg-card p-6 ring-1 ring-border transition-all duration-300 hover:-translate-y-1 hover:shadow-soft hover:ring-primary/30 md:p-8">
                 <span className="absolute right-6 top-5 font-display text-5xl font-bold text-secondary transition-colors duration-300 group-hover:text-mint">{role.number}</span>
