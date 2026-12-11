@@ -12,6 +12,7 @@ import { formatPrice, getProperty, properties, type Property } from "@/data/prop
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { MapIllo } from "@/components/site/Illustrations";
 import { Reveal } from "@/components/site/Reveal";
+import { UnitPhotos } from "@/components/property/UnitPhotos";
 import { FacilitiesSection, FloorPlan, Included, PropertyFaq } from "@/components/property/Facilities";
 
 export const Route = createFileRoute("/properties/$id/")({
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/properties/$id/")({
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const nearIcon: Record<string, typeof Train> = { Transit: Train, Health: HeartPulse, Education: GraduationCap, "Daily needs": ShoppingBag, Work: Briefcase };
-const tabs = [["overview", "Overview"], ["units", "Units & pricing"], ["amenities", "Facilities"], ["plan", "Floor plan"], ["location", "Location"], ["reviews", "Reviews"]] as const;
+const tabs = [["overview", "Overview"], ["units", "Units & pricing"], ["rooms", "Photos"], ["amenities", "Facilities"], ["plan", "Floor plan"], ["location", "Location"], ["reviews", "Reviews"]] as const;
 
 const reviews = [
   { n: "Rahul M.", d: "Oct 2026", r: 5, t: "Very well maintained. The manager responds fast and the portal makes paying rent easy." },
@@ -118,7 +119,7 @@ function Detail() {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="min-w-0 space-y-14">
-          <SubNav />
+          <SubNav hasRooms={p.type === "Building" || p.type === "PG"} />
           <section id="overview" className="-mt-6 scroll-mt-44">
             <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border sm:grid-cols-4">
               {([[BedDouble, `${p.beds}`, "Bedrooms"], [Bath, `${p.baths}`, "Bathrooms"], [Maximize, `${p.area} ft²`, "Carpet area"], [Building2, `${p.available}/${p.units}`, "Units free"], [Sofa, p.furnishing, "Furnishing"], [Layers, p.floor, "Floor"], [Compass, p.facing, "Facing"], [Hammer, `${p.builtYear}`, "Built"]] as const).map(([I, v, l]) => (
@@ -157,6 +158,8 @@ function Detail() {
             </div>
             <CostBreakdown p={p} />
           </section>
+
+          {(p.type === "Building" || p.type === "PG") && <section id="rooms" className="scroll-mt-44"><UnitPhotos p={p} /></section>}
 
           <section id="amenities" className="scroll-mt-44">
             <FacilitiesSection p={p} />
@@ -283,7 +286,7 @@ function Sidebar({ p }: { p: Property }) {
   );
 }
 
-function SubNav() {
+function SubNav({ hasRooms }: { hasRooms: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [active, setActive] = useState<string>("overview");
@@ -318,7 +321,7 @@ function SubNav() {
       data-stuck={stuck}
       className={`sticky top-24 z-30 flex gap-1 overflow-x-auto rounded-2xl border bg-card p-1.5 transition-all duration-500 ease-out ${stuck ? "-translate-y-[3px] border-border shadow-[0_12px_32px_-10px_oklch(0.17_0.01_160/0.28),0_2px_8px_-2px_oklch(0.17_0.01_160/0.12)]" : "translate-y-0 border-transparent bg-secondary shadow-none"}`}
     >
-      {tabs.map(([id, l]) => (
+      {tabs.filter(([id]) => hasRooms || id !== "rooms").map(([id, l]) => (
         <a key={id} href={`#${id}`} onClick={(e) => go(e, id)} className={`shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition-colors ${active === id ? "bg-primary text-primary-foreground" : "hover:bg-mint"}`}>{l}</a>
       ))}
     </div>

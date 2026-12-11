@@ -38,3 +38,4 @@ use the editor.
 - Property cards are horizontal on phones and vertical from `sm` up (PropertyCard `layout="row"` forces horizontal). Why: user wants a listing-app feel on mobile.
 - Read route search params by destructuring `Route.useSearch()`. Why: zod-adapter fallback types surface as an index signature, so dot access fails TS4111.
 - /faq was replaced by /platform (owner SaaS page). Why: user asked for something other than an FAQ page.
+- Per-flat/per-seater photos live in src/components/property/UnitPhotos.tsx; sample data is generated from the property, shown only for Building and PG types. Why: owners upload photos per flat/seater for those types only.
